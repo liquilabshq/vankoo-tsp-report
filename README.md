@@ -7097,7 +7097,348 @@ El Risk Service no cambió su comportamiento en este sprint. Se incorporaron los
 
 #### 5.2.6.4. Testing Suite Evidence for Sprint Review
 
-<!-- Pruebas unitarias, de integración y de aceptación (.feature) del sprint, con la tabla de commits de testing. -->
+En este sprint se agregaron pruebas a la aplicación móvil y al Notification Service, y se redactaron los escenarios de aceptación del Risk Service.
+
+**Investor Mobile**
+
+Las pruebas de la aplicación móvil están en el módulo compartido de Kotlin Multiplatform (`commonTest`), por lo que validan la misma lógica en Android e iOS. Usan **kotlin.test**, el motor simulado de **Ktor** (`MockEngine`) para las llamadas HTTP y **Koin Test** para la inyección de dependencias. La suite de `develop` tiene **59 casos en 12 archivos de prueba**; el Sprint 6 agrega o modifica 9 de esos archivos, con 35 casos.
+
+El repositorio no tiene un workflow de integración continua, por lo que la suite se ejecutó localmente. El 01/12/2026 se ejecutó `./gradlew :shared:testAndroidHostTest` sobre `develop` en el commit `f1648cc`, con JDK 25 y Gradle 9.6. La compilación terminó con `BUILD SUCCESSFUL` y los reportes JUnit de la tarea registran **59 casos aprobados en 12 clases de prueba**, sin fallos ni omisiones.
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:27%">
+      <col style="width:20%">
+      <col style="width:53%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Repository</th>
+        <th scope="col">Branch</th>
+        <th scope="col">Testing Scope</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">liquilabshq/<wbr>vankoo-investor-mobile</code></td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code> (<code style="white-space:normal; overflow-wrap:anywhere;">f1648cc</code>)</td>
+        <td><a href="https://github.com/liquilabshq/vankoo-investor-mobile/tree/f1648ccbfca58dc414eb87f51c38be5eb1fbb14f/shared/src/commonTest/kotlin/com/liquilabs/vankoo/investor">Suite de pruebas</a> en <code style="white-space:normal; overflow-wrap:anywhere;">shared/<wbr>src/<wbr>commonTest/<wbr>kotlin/<wbr>com/<wbr>liquilabs/<wbr>vankoo/<wbr>investor/<wbr></code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Las rutas de la tabla son relativas a `shared/src/commonTest/kotlin/com/liquilabs/vankoo/investor/`.
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:30%">
+      <col style="width:20%">
+      <col style="width:8%">
+      <col style="width:42%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Test Suite</th>
+        <th scope="col">Related Class / Component</th>
+        <th scope="col">Casos</th>
+        <th scope="col">Validated Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">investment/<wbr>domain/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">PortfolioTest.kt</code></td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">Portfolio</code></td>
+        <td style="text-align:right;">4</td>
+        <td>Las participaciones canceladas se listan sin sumarse, el monto invertido y la devolución esperada cuentan solo el dinero comprometido, el reparto por estado respeta su orden y omite los estados vacíos, y un portafolio vacío vale S/ 0 (<code>US12</code>).</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">investment/<wbr>infrastructure/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">PortfolioMappersTest.kt</code></td>
+        <td>Lectura de la lista de subastas del inversionista</td>
+        <td style="text-align:right;">4</td>
+        <td>Lectura de <code>myInvestments</code>, una subasta sin inversiones propias no agrega posiciones, el estado de la participación prevalece sobre el de la subasta y una participación activa se clasifica según si la subasta aún recibe dinero (<code>US12</code>).</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">investment/<wbr>presentation/<wbr>confirm/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">ConfirmInvestmentViewModelTest.kt</code> (modificado)</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">ConfirmInvestmentViewModel</code></td>
+        <td style="text-align:right;">5</td>
+        <td>Confirmar solo compra la participación y nunca debita desde la app, un rechazo por saldo se muestra como saldo insuficiente, un reintento tras un <em>timeout</em> reutiliza el mismo <code>transactionId</code> y compra una sola vez, y cambiar el monto genera una clave nueva.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">profile/<wbr>infrastructure/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">InvestorProfileMappersTest.kt</code></td>
+        <td>Etapa del KYC del inversionista</td>
+        <td style="text-align:right;">3</td>
+        <td>Un perfil vacío aún no inicia el KYC, un perfil enviado queda en revisión y los estados verificado y rechazado provienen de Profile.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">profile/<wbr>presentation/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">KycValidationTest.kt</code></td>
+        <td>Validación del formulario KYC</td>
+        <td style="text-align:right;">3</td>
+        <td>Un formulario completo con foto es válido, el DNI exige ocho dígitos y se señalan los campos vacíos y la foto faltante.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">notification/<wbr>application/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">KeepDeviceRegisteredTest.kt</code></td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">KeepDeviceRegistered</code></td>
+        <td style="text-align:right;">8</td>
+        <td>No registra el dispositivo sin sesión; lo registra al iniciar y al restaurar la sesión; registra el token renovado con sesión y lo ignora después de cerrarla; vuelve a registrar si inicia sesión otro inversionista; no registra en compilaciones sin <em>push</em>, y un registro fallido no impide el siguiente.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">notification/<wbr>infrastructure/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">NotificationApiTest.kt</code></td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">NotificationApi</code></td>
+        <td style="text-align:right;">3</td>
+        <td>El registro envía el token y la plataforma con el token de acceso, la baja elimina el token indicado en la ruta y un token rechazado se reconoce por su <code>code</code>.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">iam/<wbr>application/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">SignOutTest.kt</code></td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">SignOut</code></td>
+        <td style="text-align:right;">4</td>
+        <td>Los pasos de otros contextos se ejecutan antes de borrar la sesión, un paso fallido no mantiene la sesión abierta y un paso que no responde se abandona.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">core/<wbr>di/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">KoinGraphTest.kt</code> (modificado)</td>
+        <td>Grafo de dependencias de Koin</td>
+        <td style="text-align:right;">1</td>
+        <td>Todas las definiciones se resuelven, incluidas las de los nuevos contextos de perfil y notificaciones.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+**Notification Service**
+
+Las pruebas del Notification Service usan **Jest** con **ts-jest**. El 25/11/2026, el workflow de GitHub Actions ejecutó la suite de `develop` en el commit `5f537b6` con cobertura: se aprobaron **187 casos en 18 suites**, sin fallos, frente a los 169 casos en 17 suites registrados en el Sprint 4. La cobertura alcanzó el **99,2 % de líneas** y el 92,74 % de ramas. [Ejecución del workflow](https://github.com/liquilabshq/vankoo-notification-service/actions/runs/45560132602)
+
+```text
+Test Suites: 18 passed, 18 total
+Tests:       187 passed, 187 total
+```
+
+La tabla muestra las suites nuevas o modificadas en este sprint. Las rutas son relativas a `src/`.
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:30%">
+      <col style="width:20%">
+      <col style="width:8%">
+      <col style="width:42%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Test Suite</th>
+        <th scope="col">Related Class / Component</th>
+        <th scope="col">Casos</th>
+        <th scope="col">Validated Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">app.spec.ts</code> (nuevo)</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">buildContainer</code> y <code style="white-space:normal; overflow-wrap:anywhere;">createApp</code></td>
+        <td style="text-align:right;">7</td>
+        <td>Configuración en local, desplegada y con Eureka; publicación del OpenAPI 3.1 con el gateway como primer servidor; Scalar en <code>/reference</code>, y respuesta <code>404 not-found</code> en <em>problem+json</em> con el campo <code>code</code> documentado.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">notifications/<wbr>infrastructure/<wbr>email/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">acs-email.sender.spec.ts</code> (nuevo)</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">AcsEmailSender</code> y <code style="white-space:normal; overflow-wrap:anywhere;">parseAcsConnectionString</code></td>
+        <td style="text-align:right;">6</td>
+        <td>Envío a la API de ACS con la dirección del remitente, firma HMAC-SHA256, traducción de respuestas distintas de <code>202</code> y de fallos de red a <code>ExternalServiceError</code>, y lectura de la cadena de conexión.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">devices/<wbr>interfaces/<wbr>rest/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">device-registrations.router.spec.ts</code></td>
+        <td>Rutas de registro de dispositivos</td>
+        <td style="text-align:right;">10</td>
+        <td>Respuestas <code>401 unauthenticated</code>, <code>400 validation-failed</code> con la regla de cada campo, <code>400 bad-request</code>, <code>400 device-token-rejected</code>, <code>502 bad-gateway</code> y <code>500 internal-error</code> sin exponer el error interno.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">devices/<wbr>infrastructure/<wbr>push/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">push-subscription.gateways.spec.ts</code></td>
+        <td>Suscripción en Firebase Cloud Messaging</td>
+        <td style="text-align:right;">6</td>
+        <td>Un permiso faltante en Firebase se trata como fallo del servicio y el log registra el motivo de un token rechazado sin exponer el token completo.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">notifications/<wbr>interfaces/<wbr>events/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">subscribers.spec.ts</code></td>
+        <td>Suscriptores de eventos</td>
+        <td style="text-align:right;">23</td>
+        <td>Incluye el aviso al inversionista de que su inversión quedó registrada al recibir <code>PartitionAdded</code>.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">shared/<wbr>infrastructure/<wbr>config/<wbr></code> <code style="white-space:normal; overflow-wrap:anywhere;">env.config.spec.ts</code></td>
+        <td>Configuración del servicio</td>
+        <td style="text-align:right;">5</td>
+        <td>Incluye la configuración de Azure Communication Services a partir de su cadena de conexión.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+**Risk Service**
+
+Se redactaron en Gherkin, en español, los escenarios de aceptación de dos historias que el Risk Service atiende desde el Sprint 5. Los archivos están en [`docs/acceptance/`](https://github.com/liquilabshq/vankoo-risk-service/tree/6249b947c284ebb333b4f97c7c15d2ff65334b2e/docs/acceptance) y documentan los criterios de aceptación; todavía no están vinculados a *step definitions*, por lo que no se ejecutan de forma automática. Las pruebas unitarias del servicio no cambiaron y el workflow de GitHub Actions pasó en verde sobre `develop` en el commit `6249b94`. [Ejecución del workflow](https://github.com/liquilabshq/vankoo-risk-service/actions/runs/45726075397)
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:34%">
+      <col style="width:16%">
+      <col style="width:50%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Feature File</th>
+        <th scope="col">User Story</th>
+        <th scope="col">Escenarios</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">ep01/<wbr>US02ClasificacionRiesgo.feature</code></td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">US02</code></td>
+        <td>Calificar una factura elegible según la solvencia del pagador; rechazar una factura cuyo pagador no es elegible; calificar con prudencia cuando falta información del pagador.</td>
+      </tr>
+      <tr>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">ep02/<wbr>US10IdentificacionInversionVerde.feature</code></td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">US10</code></td>
+        <td>Asignar el distintivo Factoring Verde a una MYPE certificada; no asignar el distintivo y conservar el motivo.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+**Commits relacionados con Testing**
+
+Las pruebas se integraron junto con el código que validan, en los mismos commits.
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:13%">
+      <col style="width:17%">
+      <col style="width:9%">
+      <col style="width:24%">
+      <col style="width:26%">
+      <col style="width:11%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Repository</th>
+        <th scope="col">Branch</th>
+        <th scope="col">Commit Id</th>
+        <th scope="col">Commit Message</th>
+        <th scope="col">Commit Message Body</th>
+        <th scope="col">Committed on (Date)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>push-notifications</code></td>
+        <td>eb5bf57</td>
+        <td>feat(notification): register this device for push and show FCM notifications</td>
+        <td>Agrega <code>KeepDeviceRegisteredTest.kt</code>, <code>NotificationApiTest.kt</code> y actualiza <code>KoinGraphTest.kt</code>.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>push-notifications</code></td>
+        <td>865eb9e</td>
+        <td>feat(iam): let other contexts finish before the session is cleared</td>
+        <td>Agrega <code>SignOutTest.kt</code>.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investor-portfolio-kyc</code></td>
+        <td>f7fe442</td>
+        <td>fix(home): count only outstanding money as invested and word the rejected KYC</td>
+        <td>Ajusta <code>PortfolioTest.kt</code> al nuevo cálculo del monto invertido.</td>
+        <td>23/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investor-portfolio-kyc</code></td>
+        <td>33a8bde</td>
+        <td>feat(home): add the portfolio summary, My investments and the real profile tab</td>
+        <td>Agrega <code>PortfolioTest.kt</code>, <code>PortfolioMappersTest.kt</code> y actualiza <code>KoinGraphTest.kt</code>.</td>
+        <td>23/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investor-portfolio-kyc</code></td>
+        <td>2cbcc57</td>
+        <td>feat(profile): add the investor KYC onboarding</td>
+        <td>Agrega <code>InvestorProfileMappersTest.kt</code>, <code>KycValidationTest.kt</code>.</td>
+        <td>23/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>backend-debits-investment</code></td>
+        <td>d24a068</td>
+        <td>feat(investment): stop debiting the wallet from the app when investing</td>
+        <td>Actualiza <code>ConfirmInvestmentViewModelTest.kt</code> para la compra sin débito desde la app.</td>
+        <td>23/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>acs-email</code></td>
+        <td>d4993d1</td>
+        <td>feat(email): send emails through Azure Communication Services</td>
+        <td>Agrega <code>acs-email.sender.spec.ts</code> y actualiza <code>env.config.spec.ts</code>.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investment-confirmed</code></td>
+        <td>6019895</td>
+        <td>feat(notifications): confirm the investment to the investor</td>
+        <td>Actualiza <code>subscribers.spec.ts</code>, <code>integration-event-envelope.normalizer.spec.ts</code>.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>problem-json-contract</code></td>
+        <td>bf6c669</td>
+        <td>fix(rest): answer errors with the team's problem+json contract</td>
+        <td>Actualiza <code>app.spec.ts</code>, <code>device-registrations.router.spec.ts</code>.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>fcm-permission-errors</code></td>
+        <td>dc59050</td>
+        <td>fix(devices): report missing FCM permissions as 502 instead of a rejected token</td>
+        <td>Actualiza <code>push-subscription.gateways.spec.ts</code>.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>fcm-unknown-token-rejection</code></td>
+        <td>5a31e20</td>
+        <td>fix(devices): reject unknown FCM tokens with 400 instead of 502</td>
+        <td>Actualiza <code>push-subscription.gateways.spec.ts</code>.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>openapi-absolute-servers</code></td>
+        <td>1b41698</td>
+        <td>fix(docs): use absolute, configurable OpenAPI servers so Scalar works from the gateway and the service</td>
+        <td>Agrega <code>app.spec.ts</code> y actualiza las pruebas de rutas y de configuración.</td>
+        <td>03/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-risk-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>acceptance-test</code></td>
+        <td>d0b8a56</td>
+        <td>chore(test): add acceptance tests</td>
+        <td>Agrega <code>US02ClasificacionRiesgo.feature</code>, <code>US10IdentificacionInversionVerde.feature</code>.</td>
+        <td>25/11/2026</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 #### 5.2.6.5. Execution Evidence for Sprint Review
 
