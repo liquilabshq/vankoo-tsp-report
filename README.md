@@ -6746,7 +6746,354 @@ A continuación, se presenta el registro de las reuniones sostenidas por el equi
 
 #### 5.2.6.3. Development Evidence for Sprint Review
 
-<!-- Tabla de commits de implementación por repositorio. -->
+En el Sprint 6 el desarrollo se concentró en la **aplicación móvil del inversionista**, que completa su recorrido dentro de la app: verifica su identidad (KYC), consulta su portafolio en el inicio y en «Mis inversiones» (`US12`) y recibe notificaciones *push*. El **Notification Service** acompaña ese recorrido: confirma cada inversión al inversionista, envía los correos mediante Azure Communication Services y unifica el formato de sus errores. El **Risk Service** incorpora los escenarios de aceptación de `US02` y `US10`.
+
+**Repositorio: Investor Mobile**
+
+URL del repositorio: [vankoo-investor-mobile](https://github.com/liquilabshq/vankoo-investor-mobile)
+
+- **Verificación de identidad (KYC).** El inversionista completa su perfil desde la app en un solo formulario con sus datos personales, su dirección de facturación y la foto de su DNI. La app trabaja con las rutas `/investors/me` del Profile Service. La foto se sube en tres pasos: obtiene una URL firmada, la envía directamente al almacenamiento y registra el archivo con `PATCH /dni`. Después del envío, la pantalla muestra si el perfil está en revisión, verificado o rechazado.
+- **Inicio y portafolio (`US12`).** El inicio muestra el monto invertido, la devolución esperada y el saldo disponible, junto con una tarjeta del portafolio repartido por estado y las últimas participaciones. «Mis inversiones» agrega los totales, el gráfico, un filtro por estado y la lista completa. Los datos provienen de `GET /auctions/investor/{investorId}` del Investment Service, que ahora incluye las participaciones del propio inversionista (`myInvestments`).
+- **Compra sin doble débito.** El Investment Service pasó a debitar la billetera al otorgar la participación, por lo que la app ya no debita por su cuenta: solo envía la compra con su `transactionId`, que el servidor usa como `Idempotency-Key` para no cobrar dos veces.
+- **Notificaciones *push*.** En Android, la app registra el dispositivo en el Notification Service con Firebase Cloud Messaging (FCM) al iniciar o restaurar la sesión y cada vez que el token cambia. En iOS, solicita el permiso de notificaciones y las muestra también con la app abierta. Al cerrar sesión, la app deja terminar la baja del dispositivo antes de borrar la sesión.
+- **URL de la API configurable.** El parámetro `-Pvankoo.apiBaseUrl` permite compilar un APK que apunta a un gateway desplegado; sin él, la app usa el gateway local a través del emulador.
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:13%">
+      <col style="width:17%">
+      <col style="width:9%">
+      <col style="width:24%">
+      <col style="width:26%">
+      <col style="width:11%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Repository</th>
+        <th scope="col">Branch</th>
+        <th scope="col">Commit Id</th>
+        <th scope="col">Commit Message</th>
+        <th scope="col">Commit Message Body</th>
+        <th scope="col">Committed on (Date)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>f1648cc</td>
+        <td>Merge pull request #17 from liquilabshq/feature/configurable-api-url</td>
+        <td>Integra la elección de la URL del gateway al compilar.</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>configurable-api-url</code></td>
+        <td>0c78891</td>
+        <td>feat(android): choose the API base URL at build time</td>
+        <td>Permite compilar un APK contra un gateway desplegado con <code>-Pvankoo.apiBaseUrl</code>; sin el parámetro, la app usa el gateway local del emulador.</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>ab0ddfb</td>
+        <td>Merge pull request #15 from liquilabshq/feature/push-notifications</td>
+        <td>Integra el registro del dispositivo y las notificaciones <em>push</em> con FCM.</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>push-notifications</code></td>
+        <td>eb5bf57</td>
+        <td>feat(notification): register this device for push and show FCM notifications</td>
+        <td>Registra el token de FCM en el Notification Service al iniciar o restaurar la sesión y cuando el token cambia, y muestra las notificaciones recibidas.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>push-notifications</code></td>
+        <td>865eb9e</td>
+        <td>feat(iam): let other contexts finish before the session is cleared</td>
+        <td>Antes de borrar la sesión, deja terminar los pasos de otros contextos, como la baja del dispositivo, sin que un paso fallido o sin respuesta mantenga la sesión abierta.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>push-notifications</code></td>
+        <td>81ee011</td>
+        <td>build: add Firebase Cloud Messaging and the google-services plugin</td>
+        <td>Agrega FCM y el plugin <code>google-services</code> a la compilación de Android.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>5d8b21f</td>
+        <td>Merge pull request #16 from liquilabshq/feature/ios-notification-permission</td>
+        <td>Integra el permiso de notificaciones en iOS.</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>ios-notification-permission</code></td>
+        <td>18ccdc6</td>
+        <td>docs: add screenshots of the iOS notification permission and push</td>
+        <td>Agrega las capturas del permiso y de la notificación en el simulador de iOS.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>ios-notification-permission</code></td>
+        <td>b44170c</td>
+        <td>feat(ios): ask for notification permission and show pushes in the foreground</td>
+        <td>Solicita el permiso y muestra las notificaciones con la app abierta. El registro en APNs requiere una cuenta de Apple Developer, por lo que la prueba se hace en el simulador con <code>xcrun simctl push</code>.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>c8784ca</td>
+        <td>Merge pull request #14 from liquilabshq/feature/investor-portfolio-kyc</td>
+        <td>Integra el KYC del inversionista, el inicio con el portafolio y «Mis inversiones».</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investor-portfolio-kyc</code></td>
+        <td>6dada09</td>
+        <td>docs: add screenshots against the real local backend</td>
+        <td>Capturas en el emulador de Android con el inversionista de demostración contra el backend local (gateway, Profile, Investment, Finance y MinIO).</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investor-portfolio-kyc</code></td>
+        <td>e2e9ed0</td>
+        <td>docs: add screenshots of the investor KYC, home and portfolio</td>
+        <td>Capturas contra un <em>mock</em> del gateway que devuelve las mismas respuestas de Profile e Investment.</td>
+        <td>23/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investor-portfolio-kyc</code></td>
+        <td>f7fe442</td>
+        <td>fix(home): count only outstanding money as invested and word the rejected KYC</td>
+        <td>El monto invertido y la devolución esperada cuentan solo las participaciones en subasta o por cobrar; el KYC rechazado muestra su propio mensaje y un enlace a su estado.</td>
+        <td>23/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investor-portfolio-kyc</code></td>
+        <td>33a8bde</td>
+        <td>feat(home): add the portfolio summary, My investments and the real profile tab</td>
+        <td>Lee el portafolio desde la lista de subastas del inversionista y agrega el panel de dinero, la tarjeta del portafolio por estado, «Mis inversiones» (US12) y la pestaña de perfil con la etapa del KYC.</td>
+        <td>23/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investor-portfolio-kyc</code></td>
+        <td>2cbcc57</td>
+        <td>feat(profile): add the investor KYC onboarding</td>
+        <td>Agrega el formulario de datos personales, dirección y foto del DNI contra las rutas <code>/investors/me</code> de Profile; la foto se sube con una URL firmada.</td>
+        <td>23/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>b4b6bc8</td>
+        <td>Merge pull request #13 from liquilabshq/feature/backend-debits-investment</td>
+        <td>Integra la compra sin débito desde la app.</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-investor-mobile</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>backend-debits-investment</code></td>
+        <td>d24a068</td>
+        <td>feat(investment): stop debiting the wallet from the app when investing</td>
+        <td>Investment debita la billetera al otorgar la participación; la app solo compra, con su <code>transactionId</code> como <code>Idempotency-Key</code>, para no cobrar dos veces.</td>
+        <td>23/11/2026</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+**Repositorio: Notification Service**
+
+URL del repositorio: [vankoo-notification-service](https://github.com/liquilabshq/vankoo-notification-service)
+
+- **Confirmación de la inversión.** El evento `PartitionAdded` del Investment Service ahora incluye al inversionista que compró la participación. Con ese dato, el servicio le envía la notificación *push* «Inversión realizada» con el monto invertido y cuánto se ha financiado la subasta.
+- **Correo con Azure Communication Services.** Con `EMAIL_PROVIDER=acs`, cada correo se envía a la API REST de Azure Communication Services, firmado con HMAC-SHA256 a partir de la clave de `ACS_CONNECTION_STRING`. Esta opción no requiere un SDK ni registrar una aplicación en Microsoft Entra, que el tenant de la universidad no permite.
+- **Contrato de errores.** Las respuestas de error siguen el formato *problem+json* del equipo, con `type`, `title`, `status`, `detail` y `code`. Un token que Firebase no reconoce responde `400`, para que la app solicite uno nuevo, y la falta de permisos en Firebase responde `502`, como fallo del servicio. El documento OpenAPI declara servidores absolutos y configurables para que Scalar funcione desde el gateway y desde el propio servicio.
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:13%">
+      <col style="width:17%">
+      <col style="width:9%">
+      <col style="width:24%">
+      <col style="width:26%">
+      <col style="width:11%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Repository</th>
+        <th scope="col">Branch</th>
+        <th scope="col">Commit Id</th>
+        <th scope="col">Commit Message</th>
+        <th scope="col">Commit Message Body</th>
+        <th scope="col">Committed on (Date)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>5f537b6</td>
+        <td>Merge pull request #6 from liquilabshq/feature/acs-email</td>
+        <td>Integra el envío de correos con Azure Communication Services.</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>acs-email</code></td>
+        <td>d4993d1</td>
+        <td>feat(email): send emails through Azure Communication Services</td>
+        <td>Con <code>EMAIL_PROVIDER=acs</code>, envía cada correo a la API REST de ACS firmado con HMAC-SHA256, sin SDK ni registro de aplicación en Entra.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>d5b1248</td>
+        <td>Merge pull request #5 from liquilabshq/feature/investment-confirmed</td>
+        <td>Integra la confirmación de la inversión al inversionista.</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>investment-confirmed</code></td>
+        <td>6019895</td>
+        <td>feat(notifications): confirm the investment to the investor</td>
+        <td>Al recibir <code>PartitionAdded</code> con el inversionista que compró, le envía la notificación «Inversión realizada» con el monto y el avance del financiamiento de la subasta.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>0cbab01</td>
+        <td>Merge pull request #4 from liquilabshq/fix/problem-json-contract</td>
+        <td>Integra el contrato de errores del equipo.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>problem-json-contract</code></td>
+        <td>bf6c669</td>
+        <td>fix(rest): answer errors with the team's problem+json contract</td>
+        <td>Los errores responden con <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code> y <code>code</code>, y las validaciones indican la regla incumplida de cada campo.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>d09936a</td>
+        <td>Merge pull request #3 from liquilabshq/fix/fcm-permission-errors</td>
+        <td>Integra el manejo de permisos faltantes en Firebase.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>fcm-permission-errors</code></td>
+        <td>dc59050</td>
+        <td>fix(devices): report missing FCM permissions as 502 instead of a rejected token</td>
+        <td>Un permiso faltante en Firebase se informa como fallo del servicio (<code>502</code>) y no como token rechazado.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>678432a</td>
+        <td>Merge pull request #2 from liquilabshq/fix/openapi-absolute-servers</td>
+        <td>Integra los servidores absolutos del documento OpenAPI.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>openapi-absolute-servers</code></td>
+        <td>1b41698</td>
+        <td>fix(docs): use absolute, configurable OpenAPI servers so Scalar works from the gateway and the service</td>
+        <td>El OpenAPI declara servidores absolutos y configurables, con el gateway como primer servidor.</td>
+        <td>03/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>bb2a60d</td>
+        <td>Merge pull request #1 from liquilabshq/fix/fcm-unknown-token-rejection</td>
+        <td>Integra el rechazo de tokens desconocidos.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>fcm-unknown-token-rejection</code></td>
+        <td>5a31e20</td>
+        <td>fix(devices): reject unknown FCM tokens with 400 instead of 502</td>
+        <td>Un token que Firebase no reconoce responde <code>400 device-token-rejected</code> para que la app solicite uno nuevo.</td>
+        <td>24/11/2026</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+**Repositorio: Risk Service**
+
+URL del repositorio: [vankoo-risk-service](https://github.com/liquilabshq/vankoo-risk-service)
+
+El Risk Service no cambió su comportamiento en este sprint. Se incorporaron los escenarios de aceptación de la clasificación de riesgo (`US02`) y del distintivo de inversión verde (`US10`), descritos en la sección 5.2.6.4.
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:13%">
+      <col style="width:17%">
+      <col style="width:9%">
+      <col style="width:24%">
+      <col style="width:26%">
+      <col style="width:11%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Repository</th>
+        <th scope="col">Branch</th>
+        <th scope="col">Commit Id</th>
+        <th scope="col">Commit Message</th>
+        <th scope="col">Commit Message Body</th>
+        <th scope="col">Committed on (Date)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-risk-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">develop</code></td>
+        <td>6249b94</td>
+        <td>Merge pull request #11 from liquilabshq/feature/acceptance-test</td>
+        <td>Integra los escenarios de aceptación de US02 y US10.</td>
+        <td>25/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-risk-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">feature/<wbr>acceptance-test</code></td>
+        <td>d0b8a56</td>
+        <td>chore(test): add acceptance tests</td>
+        <td>Agrega <code>US02ClasificacionRiesgo.feature</code> y <code>US10IdentificacionInversionVerde.feature</code> en <code>docs/acceptance/</code>.</td>
+        <td>25/11/2026</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 #### 5.2.6.4. Testing Suite Evidence for Sprint Review
 
