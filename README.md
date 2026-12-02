@@ -7442,7 +7442,33 @@ Las pruebas se integraron junto con el código que validan, en los mismos commit
 
 #### 5.2.6.5. Execution Evidence for Sprint Review
 
-<!-- Capturas de las vistas implementadas y enlace al video de ejecución. -->
+La evidencia de ejecución presenta, por primera vez, la **aplicación móvil del inversionista**. Las capturas de Android se tomaron en el emulador con el inversionista de demostración, conectado al backend local (API Gateway, Profile, Investment, Finance y MinIO). Las de iOS se tomaron en el simulador.
+
+**Verificación de identidad**
+
+Mientras el inversionista no esté verificado, el inicio muestra el aviso «Verifica tu identidad» y el botón **Completar perfil**. En el formulario ingresa sus datos personales, su dirección de facturación y la foto de su DNI, y lo envía para verificar. Luego la app le informa que su perfil está en revisión: puede entrar a la app, pero no invertir hasta que sea verificado.
+
+| <img src="./assets/cap5-product-implementation/sprint-6/execution-evidence/mobile-01-inicio-kyc-pendiente.jpg" alt="Inicio con el aviso para verificar la identidad" width="220"> | <img src="./assets/cap5-product-implementation/sprint-6/execution-evidence/mobile-02-kyc-formulario-dni.jpg" alt="Formulario KYC con la dirección y la foto del DNI subida" width="220"> | <img src="./assets/cap5-product-implementation/sprint-6/execution-evidence/mobile-03-kyc-en-revision.jpg" alt="Pantalla de perfil en revisión" width="220"> |
+|:---:|:---:|:---:|
+| Inicio con el KYC pendiente | Formulario con la foto del DNI | Perfil en revisión |
+
+**Portafolio e inversiones (`US12`)**
+
+El inicio resume el dinero del inversionista: **S/ 14,377.88** invertidos, una devolución esperada de **S/ 14,396.00** y **S/ 622.12** disponibles para invertir. La tarjeta del portafolio reparte las dos participaciones por estado, ambas por cobrar, y debajo se listan las inversiones en Distribuidora Navarrete. En **Mis inversiones** se consultan los totales, el reparto por estado y la lista completa, con un filtro por estado.
+
+La billetera confirma la compra sin doble débito: a la recarga de **S/ 15,000.00** se le restan las dos inversiones de S/ 9,377.88 y S/ 5,000.00, debitadas por el Investment Service, y queda el saldo de S/ 622.12 que muestra el inicio.
+
+| <img src="./assets/cap5-product-implementation/sprint-6/execution-evidence/mobile-04-inicio-portafolio.jpg" alt="Inicio con el resumen del portafolio y el perfil en revisión" width="220"> | <img src="./assets/cap5-product-implementation/sprint-6/execution-evidence/mobile-05-mis-inversiones.jpg" alt="Mis inversiones con los totales, el reparto por estado y el filtro" width="220"> | <img src="./assets/cap5-product-implementation/sprint-6/execution-evidence/mobile-06-billetera-movimientos.jpg" alt="Billetera con el saldo disponible y sus movimientos" width="220"> |
+|:---:|:---:|:---:|
+| Inicio con el portafolio | Mis inversiones | Billetera y movimientos |
+
+**Notificaciones *push***
+
+Al abrir la app en iOS, el sistema solicita el permiso para enviar notificaciones. Después de una compra, el inversionista recibe la notificación **«Inversión realizada»**, con el monto invertido y el avance del financiamiento de la subasta, que envía el Notification Service. Como el registro en APNs requiere una cuenta de Apple Developer, la notificación se entregó al simulador con `xcrun simctl push`, usando el contenido de la confirmación de inversión.
+
+| <img src="./assets/cap5-product-implementation/sprint-6/execution-evidence/mobile-07-ios-permiso-notificaciones.jpg" alt="Solicitud del permiso de notificaciones en iOS" width="220"> | <img src="./assets/cap5-product-implementation/sprint-6/execution-evidence/mobile-08-ios-push-inversion.jpg" alt="Notificación de inversión realizada en iOS" width="220"> |
+|:---:|:---:|
+| Permiso de notificaciones | Notificación «Inversión realizada» |
 
 #### 5.2.6.6. Services Documentation Evidence for Sprint Review
 
