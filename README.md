@@ -7924,7 +7924,19 @@ El traslado confirmó que el despliegue es reproducible: con los mismos scripts 
 
 #### 5.2.6.9. Actas de reunión
 
-<!-- Fecha, hora, lugar, asistentes, temas tratados, acuerdos y evidencia de cada reunión del Sprint 6. -->
+A continuación, se presenta el registro de las reuniones sostenidas por el equipo durante el Sprint 6, último sprint del proyecto, detallando fecha, hora, lugar, asistentes, temas tratados y acuerdos alcanzados.
+
+**Acta de reunión 1**
+
+| Campo | Detalle |
+| :---: | :--- |
+| Fecha | Martes 01 de diciembre de 2026 |
+| Hora | 7:00 p.m |
+| Lugar | Discord |
+| Asistentes | Amaro Villar, Anjali; Ramirez Mestanza, Salim Ignacio; Crispin Ramos, Daniel Franco; Sulca Gonzales, Paúl Fernando; Vilca Saboya, Diego Alejandro |
+| Temas tratados | Revisión del cierre del Sprint 6 y de la entrega final: verificación de identidad (KYC) del inversionista, portafolio con capital invertido y rendimiento esperado (US12) y notificaciones *push* en la aplicación móvil, débito de la billetera desde el Investment Service sin doble cobro, envío de correos con Azure Communication Services y contrato de errores *problem+json* del Notification Service, verificación del DNI con API Perú, escenarios de aceptación del Risk Service, despliegue final en Azure Kubernetes Service con Argo CD, métricas y SLOs en Prometheus y Grafana, seguridad de las cargas de trabajo, traslado de la plataforma a la suscripción definitiva, y cordinación par la presentación final |
+| Acuerdos | Dar por cerrado el Sprint 6 con el informe final completo, distribuir entre los integrantes las partes de la exposición final del miércoles 02 de diciembre de 2026, que incluye la demostración de la plataforma desplegada en Azure Kubernetes Service y la aplicación del Team Software Process en el equipo, y ensayarla antes de la presentación |
+| Evidencia | ![Acta de reunión 1](./assets/cap5-product-implementation/sprint-6/actas-reunion/acta-reunion-01.png) |
 
 <hr class="page-break">
 
