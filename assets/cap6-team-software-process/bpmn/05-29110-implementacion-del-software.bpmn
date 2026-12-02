@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Vankoo29110SoftwareImplementation" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.40.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:collaboration id="Collaboration_Vankoo29110SoftwareImplementation">
+    <bpmn:participant id="Pool_Vankoo29110SoftwareImplementation" name="Vankoo · ISO/IEC 29110 · Implementación del software" processRef="Vankoo29110SoftwareImplementation" />
+  </bpmn:collaboration>
+  <bpmn:process id="Vankoo29110SoftwareImplementation" name="Implementación del software (ISO/IEC 29110)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Vankoo29110SoftwareImplementation">
+      <bpmn:lane id="Lane_CUS" name="Cliente (PO · Salim)">
+        <bpmn:flowNodeRef>ValidateCriteria</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AcceptIncrement</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IncrementAccepted</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_TL" name="Líder técnico (Anjali)">
+        <bpmn:flowNodeRef>SprintPlanned</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SI01</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SI03</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SI06</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_WT" name="Equipo de trabajo">
+        <bpmn:flowNodeRef>SI02</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SI04</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergeBuild</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_QA" name="Gestor de calidad (Diego)">
+        <bpmn:flowNodeRef>ReviewPR</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ReviewApproved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SystemTests</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BlockingDefects</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_CI" name="Pipeline (automático)">
+        <bpmn:flowNodeRef>RunPipeline</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SI05</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="SprintPlanned" name="Sprint planificado">
+      <bpmn:outgoing>F_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="SI01" name="SI.01 Revisar el plan del sprint con el equipo">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="tl" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_01</bpmn:incoming>
+      <bpmn:outgoing>F_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="SI02" name="SI.02 Especificar las historias con criterios en Gherkin">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="wt" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_02</bpmn:incoming>
+      <bpmn:outgoing>F_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="ValidateCriteria" name="Validar los criterios de aceptación">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="cus" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_03</bpmn:incoming>
+      <bpmn:outgoing>F_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="SI03" name="SI.03 Diseñar componentes, contratos OpenAPI y ADR">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="tl" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_04</bpmn:incoming>
+      <bpmn:outgoing>F_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="SI04" name="SI.04 Construir el componente con sus pruebas unitarias">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="wt" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_17</bpmn:incoming>
+      <bpmn:outgoing>F_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="RunPipeline" name="Compilar y ejecutar las pruebas">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="runpipeline" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_06</bpmn:incoming>
+      <bpmn:outgoing>F_07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="ReviewPR" name="Revisar el pull request">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="qa" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_07</bpmn:incoming>
+      <bpmn:outgoing>F_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="ReviewApproved" name="¿Pipeline en verde y revisión aprobada?" default="F_10">
+      <bpmn:incoming>F_08</bpmn:incoming>
+      <bpmn:outgoing>F_09</bpmn:outgoing>
+      <bpmn:outgoing>F_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="SI05" name="SI.05 Integrar en develop y desplegar con GitOps">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="si05" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_09</bpmn:incoming>
+      <bpmn:outgoing>F_11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="SystemTests" name="Ejecutar pruebas de sistema y de aceptación">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="qa" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_11</bpmn:incoming>
+      <bpmn:outgoing>F_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="BlockingDefects" name="¿Defectos críticos o altos?" default="F_14">
+      <bpmn:incoming>F_12</bpmn:incoming>
+      <bpmn:outgoing>F_13</bpmn:outgoing>
+      <bpmn:outgoing>F_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="SI06" name="SI.06 Ensamblar el incremento y su documentación">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="tl" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_14</bpmn:incoming>
+      <bpmn:outgoing>F_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="AcceptIncrement" name="Aceptar el incremento">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="cus" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_15</bpmn:incoming>
+      <bpmn:outgoing>F_16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="IncrementAccepted" name="Incremento aceptado">
+      <bpmn:incoming>F_16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="MergeBuild">
+      <bpmn:incoming>F_05</bpmn:incoming>
+      <bpmn:incoming>F_10</bpmn:incoming>
+      <bpmn:incoming>F_13</bpmn:incoming>
+      <bpmn:outgoing>F_17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="F_01" sourceRef="SprintPlanned" targetRef="SI01" />
+    <bpmn:sequenceFlow id="F_02" sourceRef="SI01" targetRef="SI02" />
+    <bpmn:sequenceFlow id="F_03" sourceRef="SI02" targetRef="ValidateCriteria" />
+    <bpmn:sequenceFlow id="F_04" sourceRef="ValidateCriteria" targetRef="SI03" />
+    <bpmn:sequenceFlow id="F_05" sourceRef="SI03" targetRef="MergeBuild" />
+    <bpmn:sequenceFlow id="F_06" sourceRef="SI04" targetRef="RunPipeline" />
+    <bpmn:sequenceFlow id="F_07" sourceRef="RunPipeline" targetRef="ReviewPR" />
+    <bpmn:sequenceFlow id="F_08" sourceRef="ReviewPR" targetRef="ReviewApproved" />
+    <bpmn:sequenceFlow id="F_09" name="Sí" sourceRef="ReviewApproved" targetRef="SI05">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=aprobado = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_10" name="No" sourceRef="ReviewApproved" targetRef="MergeBuild" />
+    <bpmn:sequenceFlow id="F_11" sourceRef="SI05" targetRef="SystemTests" />
+    <bpmn:sequenceFlow id="F_12" sourceRef="SystemTests" targetRef="BlockingDefects" />
+    <bpmn:sequenceFlow id="F_13" name="Sí" sourceRef="BlockingDefects" targetRef="MergeBuild">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=defectosBloqueantes = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_14" name="No" sourceRef="BlockingDefects" targetRef="SI06" />
+    <bpmn:sequenceFlow id="F_15" sourceRef="SI06" targetRef="AcceptIncrement" />
+    <bpmn:sequenceFlow id="F_16" sourceRef="AcceptIncrement" targetRef="IncrementAccepted" />
+    <bpmn:sequenceFlow id="F_17" sourceRef="MergeBuild" targetRef="SI04" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Vankoo29110SoftwareImplementation">
+    <bpmndi:BPMNPlane id="BPMNPlane_Vankoo29110SoftwareImplementation" bpmnElement="Collaboration_Vankoo29110SoftwareImplementation">
+      <bpmndi:BPMNShape id="Pool_Vankoo29110SoftwareImplementation_di" bpmnElement="Pool_Vankoo29110SoftwareImplementation" isHorizontal="true">
+        <dc:Bounds x="150" y="60" width="2350" height="650" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CUS_di" bpmnElement="Lane_CUS" isHorizontal="true">
+        <dc:Bounds x="180" y="60" width="2320" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_TL_di" bpmnElement="Lane_TL" isHorizontal="true">
+        <dc:Bounds x="180" y="190" width="2320" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_WT_di" bpmnElement="Lane_WT" isHorizontal="true">
+        <dc:Bounds x="180" y="320" width="2320" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_QA_di" bpmnElement="Lane_QA" isHorizontal="true">
+        <dc:Bounds x="180" y="450" width="2320" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CI_di" bpmnElement="Lane_CI" isHorizontal="true">
+        <dc:Bounds x="180" y="580" width="2320" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SprintPlanned_di" bpmnElement="SprintPlanned">
+        <dc:Bounds x="282" y="237" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="245" y="277" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SI01_di" bpmnElement="SI01">
+        <dc:Bounds x="400" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SI02_di" bpmnElement="SI02">
+        <dc:Bounds x="570" y="345" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ValidateCriteria_di" bpmnElement="ValidateCriteria">
+        <dc:Bounds x="570" y="85" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SI03_di" bpmnElement="SI03">
+        <dc:Bounds x="740" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SI04_di" bpmnElement="SI04">
+        <dc:Bounds x="1080" y="345" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RunPipeline_di" bpmnElement="RunPipeline">
+        <dc:Bounds x="1080" y="605" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviewPR_di" bpmnElement="ReviewPR">
+        <dc:Bounds x="1250" y="475" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviewApproved_di" bpmnElement="ReviewApproved" isMarkerVisible="true">
+        <dc:Bounds x="1465" y="490" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1435" y="544" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SI05_di" bpmnElement="SI05">
+        <dc:Bounds x="1590" y="605" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SystemTests_di" bpmnElement="SystemTests">
+        <dc:Bounds x="1760" y="475" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BlockingDefects_di" bpmnElement="BlockingDefects" isMarkerVisible="true">
+        <dc:Bounds x="1975" y="490" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1945" y="544" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SI06_di" bpmnElement="SI06">
+        <dc:Bounds x="2100" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AcceptIncrement_di" bpmnElement="AcceptIncrement">
+        <dc:Bounds x="2100" y="85" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IncrementAccepted_di" bpmnElement="IncrementAccepted">
+        <dc:Bounds x="2322" y="107" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2285" y="147" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeBuild_di" bpmnElement="MergeBuild" isMarkerVisible="true">
+        <dc:Bounds x="955" y="360" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_01_di" bpmnElement="F_01">
+        <di:waypoint x="318" y="255" />
+        <di:waypoint x="400" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_02_di" bpmnElement="F_02">
+        <di:waypoint x="540" y="255" />
+        <di:waypoint x="555" y="255" />
+        <di:waypoint x="555" y="385" />
+        <di:waypoint x="570" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_03_di" bpmnElement="F_03">
+        <di:waypoint x="640" y="345" />
+        <di:waypoint x="640" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_04_di" bpmnElement="F_04">
+        <di:waypoint x="710" y="125" />
+        <di:waypoint x="725" y="125" />
+        <di:waypoint x="725" y="255" />
+        <di:waypoint x="740" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_05_di" bpmnElement="F_05">
+        <di:waypoint x="880" y="255" />
+        <di:waypoint x="917" y="255" />
+        <di:waypoint x="917" y="385" />
+        <di:waypoint x="955" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_06_di" bpmnElement="F_06">
+        <di:waypoint x="1150" y="425" />
+        <di:waypoint x="1150" y="605" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_07_di" bpmnElement="F_07">
+        <di:waypoint x="1220" y="645" />
+        <di:waypoint x="1235" y="645" />
+        <di:waypoint x="1235" y="515" />
+        <di:waypoint x="1250" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_08_di" bpmnElement="F_08">
+        <di:waypoint x="1390" y="515" />
+        <di:waypoint x="1465" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_09_di" bpmnElement="F_09">
+        <di:waypoint x="1490" y="540" />
+        <di:waypoint x="1490" y="645" />
+        <di:waypoint x="1590" y="645" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="592" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_10_di" bpmnElement="F_10">
+        <di:waypoint x="1490" y="490" />
+        <di:waypoint x="1490" y="338" />
+        <di:waypoint x="980" y="338" />
+        <di:waypoint x="980" y="360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="472" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_11_di" bpmnElement="F_11">
+        <di:waypoint x="1730" y="645" />
+        <di:waypoint x="1745" y="645" />
+        <di:waypoint x="1745" y="515" />
+        <di:waypoint x="1760" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_12_di" bpmnElement="F_12">
+        <di:waypoint x="1900" y="515" />
+        <di:waypoint x="1975" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_13_di" bpmnElement="F_13">
+        <di:waypoint x="2000" y="490" />
+        <di:waypoint x="2000" y="318" />
+        <di:waypoint x="980" y="318" />
+        <di:waypoint x="980" y="360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2006" y="472" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_14_di" bpmnElement="F_14">
+        <di:waypoint x="2025" y="515" />
+        <di:waypoint x="2170" y="515" />
+        <di:waypoint x="2170" y="295" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2031" y="497" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_15_di" bpmnElement="F_15">
+        <di:waypoint x="2170" y="215" />
+        <di:waypoint x="2170" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_16_di" bpmnElement="F_16">
+        <di:waypoint x="2240" y="125" />
+        <di:waypoint x="2322" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_17_di" bpmnElement="F_17">
+        <di:waypoint x="1005" y="385" />
+        <di:waypoint x="1080" y="385" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
