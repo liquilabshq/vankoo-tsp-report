@@ -233,6 +233,8 @@
     - [6.5.1. ISO/IEC/IEEE 12207:2026: procesos del ciclo de vida](#651-isoiecieee-122072026-procesos-del-ciclo-de-vida)
     - [6.5.2. NTP-ISO/IEC 27001:2022: seguridad de la información](#652-ntp-isoiec-270012022-seguridad-de-la-información)
     - [6.5.3. ISO/IEC 15504: capacidad de los procesos](#653-isoiec-15504-capacidad-de-los-procesos)
+    - [6.5.4. ISO/IEC 29110: perfil básico para entidades muy pequeñas](#654-isoiec-29110-perfil-básico-para-entidades-muy-pequeñas)
+    - [6.5.5. ISO/IEC/IEEE 15939: proceso de medición](#655-isoiecieee-15939-proceso-de-medición)
   - [6.6. Métricas de calidad del equipo](#66-métricas-de-calidad-del-equipo)
   - [6.7. Gestión de la calidad TSP](#67-gestión-de-la-calidad-tsp)
     - [6.7.1. Plan y perfil de calidad](#671-plan-y-perfil-de-calidad)
@@ -7821,7 +7823,7 @@ Los manifiestos se componen con Kustomize. Una base común describe cada microse
 | StatefulSet | 9 | PostgreSQL de IAM, Profile, Finance y Risk, MongoDB de Invoicing, Oracle de Investment, Kafka, Axon Server y Mailpit, con un disco administrado de Azure por réplica |
 | Service | 19 | Todos de tipo `ClusterIP`, sin acceso desde fuera del clúster |
 | Ingress | 2 | La entrada pública y el webhook de Stripe |
-| HorizontalPodAutoscaler | 5 | Gateway, IAM, Invoicing, Profile e Investment, de una a tres réplicas al 70 % de CPU |
+| HorizontalPodAutoscaler | 5 | Gateway, IAM, Invoicing, Profile e Investment, de una a tres réplicas al 70% de CPU |
 | NetworkPolicy | 6 | Tráfico permitido solo entre los pods del namespace, más las excepciones necesarias |
 | ServiceAccount, Role y RoleBinding | 20, 2 y 2 | Una cuenta por carga de trabajo y dos roles para las personas |
 
@@ -7888,7 +7890,7 @@ Todas las claves llegan a los contenedores desde el Secret `vankoo-secrets`, cad
 
 **6) Métricas y objetivos de nivel de servicio**
 
-El monitoreo usa kube-prometheus-stack en el namespace `monitoring`. El API Gateway expone sus métricas a Prometheus con histogramas de latencia ([api-gateway#18](https://github.com/liquilabshq/vankoo-api-gateway/pull/18)), y sobre ellas se definieron dos objetivos de nivel de servicio: el 99 % de las peticiones sin errores 5xx y una latencia p95 por debajo de un segundo. Las reglas de alerta vigilan el consumo rápido del presupuesto de errores, la latencia, los reinicios de pods, los Deployments sin réplicas, los almacenes caídos y la memoria de los nodos, y un *runbook* indica qué revisar ante cada una.
+El monitoreo usa kube-prometheus-stack en el namespace `monitoring`. El API Gateway expone sus métricas a Prometheus con histogramas de latencia ([api-gateway#18](https://github.com/liquilabshq/vankoo-api-gateway/pull/18)), y sobre ellas se definieron dos objetivos de nivel de servicio: el 99% de las peticiones sin errores 5xx y una latencia p95 por debajo de un segundo. Las reglas de alerta vigilan el consumo rápido del presupuesto de errores, la latencia, los reinicios de pods, los Deployments sin réplicas, los almacenes caídos y la memoria de los nodos, y un *runbook* indica qué revisar ante cada una.
 
 ![Reglas de alerta de Vankoo en Prometheus, todas inactivas](./assets/cap5-product-implementation/sprint-6/deployment-evidence/05-prometheus-alertas.png)
 
@@ -7970,15 +7972,15 @@ Este capítulo reúne la forma en que el equipo de LiquiLabs aplica el Team Soft
 
 <!-- Relación entre los hitos del TSP Launch (Kick-off, Design Thinking Workshop, Team, Story Mapping Session y Sprint Planning) y las secciones del informe donde se documentan sus artefactos. -->
 
-El lanzamiento del TSP se estructura en cinco hitos: el Kick-off Meeting, el Design Thinking Workshop, la definición del equipo y sus roles, la Story Mapping Session y el Sprint Planning. Varios de los artefactos que produce cada hito se elaboraron como parte de los capítulos anteriores; la siguiente tabla indica en qué sección del informe se encuentra cada uno, para no duplicar su contenido.
+El lanzamiento del TSP se estructura en cinco hitos: el Kick-off Meeting, el Design Thinking Workshop, la definición del equipo y sus roles, la Story Mapping Session y el Sprint Planning. Varios de los artefactos que produce cada hito se elaboraron como parte de los capítulos anteriores, y la siguiente tabla indica en qué sección del informe se encuentra cada uno, para no duplicar su contenido.
 
 | Hito del TSP Launch | Artefactos | Sección del informe |
 |---|---|---|
-| **Kick-off Meeting** | Descripción de la startup, misión y visión; antecedentes y problemática; Lean UX Problem Statements, Assumptions, Hypothesis Statements y Canvas; segmentos objetivo. | [1.1.1](#111-descripción-de-la-startup), [1.2](#12-solution-profile) y [1.3](#13-segmentos-objetivo) |
+| **Kick-off Meeting** | Descripción de la startup, misión y visión, antecedentes y problemática, Lean UX Problem Statements, Assumptions, Hypothesis Statements y Canvas, y segmentos objetivo. | [1.1.1](#111-descripción-de-la-startup), [1.2](#12-solution-profile) y [1.3](#13-segmentos-objetivo) |
 | **Design Thinking Workshop** | User Personas, User Task Matrix, User Journey Mapping, Empathy Mapping y As-is Scenario Mapping de la MYPE (Carlos) y del inversionista (Sofía). | [2.3.1](#231-user-personas) a [2.3.5](#235-as-is-scenario-mapping) |
 | **Team** | Perfiles de los integrantes y matriz de roles TSP y Scrum, con la designación del Scrum Master. | [1.1.2](#112-perfiles-de-integrantes-del-equipo) y [6.2](#62-tsp-roles--scrum-roles) |
-| **Story Mapping Session** | To-Be Scenario Mapping, User Stories, Impact Mapping y Product Backlog priorizado; User Story Map con la línea de corte del MVP. | [3.1](#31-to-be-scenario-mapping) a [3.4](#34-product-backlog) y [6.3](#63-user-story-mapping) |
-| **Sprint Planning** | Sprint Goal, historias comprometidas, story points y Sprint Backlog con tareas estimadas en horas y asignadas por integrante. | [5.2.1.1](#5211-sprint-planning-1), [5.2.1.2](#5212-sprint-backlog-1), [5.2.2.1](#5221-sprint-planning-2), [5.2.2.2](#5222-sprint-backlog-2), [5.2.3.1](#5231-sprint-planning-3) y [5.2.3.2](#5232-sprint-backlog-3) |
+| **Story Mapping Session** | To-Be Scenario Mapping, User Stories, Impact Mapping, Product Backlog priorizado y User Story Map con la línea de corte del MVP. | [3.1](#31-to-be-scenario-mapping) a [3.4](#34-product-backlog) y [6.3](#63-user-story-mapping) |
+| **Sprint Planning** | Sprint Goal, historias comprometidas, story points y Sprint Backlog con tareas estimadas en horas y asignadas por integrante. | [5.2.1.1](#5211-sprint-planning-1) y [5.2.1.2](#5212-sprint-backlog-1) para el lanzamiento, y el Sprint Planning y el Sprint Backlog de los Sprints 2 a 6 para cada relanzamiento ([5.2.2.1](#5221-sprint-planning-2) a [5.2.6.2](#5262-sprint-backlog-6)) |
 
 ## 6.2. TSP Roles & Scrum Roles
 
@@ -7994,9 +7996,27 @@ Cada integrante asume un rol TSP, que se mapea a su vez a un rol de Scrum. El ro
 | Vilca Saboya, Diego Alejandro | Gestor de calidad y proceso | Development Team | Define el criterio de «hecho», modera las revisiones antes de cada merge y custodia el plan de calidad y el registro de defectos. |
 | Sulca Gonzales, Paúl Fernando | Administrador de requerimientos y soporte | Development Team | Custodia los contratos de los servicios, la trazabilidad entre historia, tarea y pull request, el entorno con Docker Compose y la gestión de configuración. |
 
-**Scrum Master a cargo de las dinámicas:** el equipo designa a **Crispin Ramos, Daniel Franco** como Scrum Master. Es el responsable de que las dinámicas del proceso —Sprint Planning, reuniones de seguimiento, Sprint Review y retrospectiva— se realicen y queden registradas.
+**Scrum Master a cargo de las dinámicas:** el equipo designa a **Crispin Ramos, Daniel Franco** como Scrum Master. Es el responsable de que las dinámicas del proceso, es decir, el Sprint Planning, las reuniones de seguimiento, la Sprint Review y la retrospectiva, se realicen y queden registradas.
 
 El mapeo con Scrum es una adaptación: en Scrum el Product Owner no dirige al equipo de desarrollo, pero en un equipo de cinco integrantes sin cliente interno se asignó el rol a quien sostiene la visión completa del producto. Los roles TSP pueden rotar al cierre de cada postmortem.
+
+En el TSP los roles de gestión no reemplazan al trabajo técnico: todos los integrantes diseñan, programan, prueban y corrigen sus propios defectos, y además asumen la responsabilidad de gestión de su rol. La siguiente matriz RACI muestra cómo se reparte cada actividad del ciclo entre los roles. R es quien ejecuta la actividad, A quien responde por su resultado y la aprueba, C quien aporta información antes de decidir e I quien recibe el resultado.
+
+| Actividad del ciclo | Salim · Líder de equipo | Daniel · Planificación | Anjali · Desarrollo | Diego · Calidad y proceso | Paúl · Requerimientos y soporte |
+|---|---|---|---|---|---|
+| Lanzamiento y relanzamiento de cada sprint | A/R | R | C | C | C |
+| Estimación, Sprint Backlog y balance de carga | C | A/R | C | C | C |
+| Diseño técnico de integraciones y contratos | C | I | A/R | C | R |
+| Plan de calidad y criterios de «hecho» | C | I | C | A/R | C |
+| Implementación y pruebas unitarias | I | I | A/R | C | R |
+| Revisión de código antes del merge | I | I | R | A/R | R |
+| Pruebas de sistema y registro de defectos | I | I | R | A | C |
+| Gestión de la configuración y del entorno | I | I | C | C | A/R |
+| Despliegue en la nube | A/R | I | C | C | R |
+| Seguimiento semanal y actas | C | A/R | I | C | I |
+| Postmortem y métricas del ciclo | A | R | C | R | C |
+
+Todos los integrantes aparecen como R en alguna actividad técnica, porque en el TSP el equipo es autodirigido: los roles de gestión reparten la responsabilidad de aprobar y dar seguimiento, no el trabajo de construir el producto.
 
 ## 6.3. User Story Mapping
 
@@ -8126,17 +8146,18 @@ La segunda recorre la experiencia del inversionista y el retiro de fondos, comú
 
 <!-- Criterio con el que se trazó la línea de corte del MVP, historias que quedan fuera y cómo se reparte el MVP entre los sprints. -->
 
-El MVP de Vankoo es el menor conjunto de historias que permite completar de punta a punta el ciclo del crowdfactoring: la MYPE se registra, carga su factura, conoce su riesgo y su costo y la publica en subasta; el inversionista recarga su billetera, explora el marketplace, compra fracciones y sigue su portafolio; y ambos pueden retirar sus fondos a una cuenta bancaria.
+El MVP de Vankoo es el menor conjunto de historias que permite completar de punta a punta el ciclo del crowdfactoring: la MYPE se registra, carga su factura, conoce su riesgo y su costo y la publica en subasta, el inversionista recarga su billetera, explora el marketplace, compra fracciones y sigue su portafolio, y ambos pueden retirar sus fondos a una cuenta bancaria.
 
 | Franja | Historias | Story points |
 |---|---|---|
 | Sprint 1 | LPS01, LPS02, LPS03, TS01, TS02 y US18 | 26 |
 | Sprint 2 | US01, TS03, US14 y TS06 | 29 |
-| Sprints 3 a 6 | US02, US03, US05, US06, US07, US08, US09, US10, US11, US12, US13, US15, US20, TS04 y TS05 | 75 |
+| Sprints 3 a 6 | US02, US03, US05, US06, US07, US08, US09, US10, US11, US12, US13, TS04 y TS05 | 67 |
+| Pendientes del MVP | US15 y US20 | 8 |
 | **Total del MVP** | **25 historias** | **130** |
 | Fuera del MVP | US04, US16, US17, US19 y TS07 | 26 |
 
-Los Sprints 1 y 2 corresponden a lo planificado en las secciones [5.2.1.1](#5211-sprint-planning-1) y [5.2.2.1](#5221-sprint-planning-2). El resto del MVP se distribuye entre los Sprints 3 a 6, según la proyección de seis sprints definida en el Sprint Planning 1.
+Los Sprints 1 y 2 corresponden a lo planificado en las secciones [5.2.1.1](#5211-sprint-planning-1) y [5.2.2.1](#5221-sprint-planning-2), y el resto del MVP se distribuyó entre los Sprints 3 a 6, según la proyección de seis sprints definida en el Sprint Planning 1. En el relanzamiento del Sprint 6 el equipo comprobó que el despliegue final en Azure Kubernetes Service y sus pruebas ocupaban buena parte de la capacidad del sprint, y comprometió solo el portafolio (US12) y el historial de transacciones (US13). El retiro de fondos (US15) y la cuenta CCI (US20), con 8 story points, quedan como siguientes pasos del producto.
 
 Quedan fuera del MVP, con 26 de los 156 story points del backlog, las historias que dependen de algo con lo que el proyecto no cuenta:
 
@@ -8162,12 +8183,22 @@ En el TSP el trabajo se organiza en ciclos que empiezan con un lanzamiento y con
 | Fase del ciclo TSP | Evento de Scrum en Vankoo | Qué se decide o se registra | Evidencia en el informe |
 |---|---|---|---|
 | **Lanzamiento** | Sprint Planning 1, el 24 de agosto de 2026 | Metas del producto, roles, plan de seis sprints, Sprint Goal y backlog del primer sprint. | [5.2.1.1](#5211-sprint-planning-1), [5.2.1.2](#5212-sprint-backlog-1) y [6.2](#62-tsp-roles--scrum-roles) |
-| **Ciclo de desarrollo** | Sprint de dos semanas con una reunión de seguimiento | Avance de cada historia, bloqueos y acuerdos. | Actas [5.2.1.9](#5219-actas-de-reunión), [5.2.2.9](#5229-actas-de-reunión) y [5.2.3.9](#5239-actas-de-reunión) |
+| **Ciclo de desarrollo** | Sprint de dos semanas con una reunión de seguimiento | Avance de cada historia, bloqueos y acuerdos. | Actas de reunión de cada sprint, de [5.2.1.9](#5219-actas-de-reunión) a [5.2.6.9](#5269-actas-de-reunión) |
 | **Revisión de estado y de calidad** | Sprint Review | Incremento entregado, pruebas, ejecución, documentación de servicios y despliegue. | Secciones 3 a 7 de cada sprint en [5.2](#52-landing-page-services--applications-implementation) |
-| **Postmortem** | Sprint Retrospective | Qué funcionó, qué mejorar y el acuerdo que entra al plan siguiente. | Retrospective Summary de [5.2.2.1](#5221-sprint-planning-2) y [5.2.3.1](#5231-sprint-planning-3) |
-| **Relanzamiento** | Sprint Planning 2 y 3 | Nuevo plan a partir de la review, la retrospectiva y la velocidad del sprint anterior. | [5.2.2.1](#5221-sprint-planning-2) y [5.2.3.1](#5231-sprint-planning-3) |
+| **Postmortem** | Sprint Retrospective, y el postmortem del proyecto al cierre | Qué funcionó, qué mejorar y el acuerdo que entra al plan siguiente. | Retrospective Summary de los Sprint Planning 2 a 6 y [6.11](#611-postmortem-del-proyecto) |
+| **Relanzamiento** | Sprint Planning 2 a 6 | Nuevo plan a partir de la review, la retrospectiva y la velocidad del sprint anterior. | [5.2.2.1](#5221-sprint-planning-2), [5.2.3.1](#5231-sprint-planning-3), [5.2.4.1](#5241-sprint-planning-4), [5.2.5.1](#5251-sprint-planning-5) y [5.2.6.1](#5261-sprint-planning-6) |
 
-Los relanzamientos ya cambiaron la forma de trabajar del equipo. La retrospectiva del Sprint 1 mostró que el backend avanzaba más rápido que las aplicaciones, y el equipo acordó integrar cada historia de punta a punta a través del API Gateway. La del Sprint 2 mostró que las restricciones de la suscripción de Azure se descubrían recién al desplegar, y el equipo acordó verificarlas antes de planificar. Los dos procesos siguientes aplican la misma lógica a la calidad: dejar explícito, antes de construir, cómo se prueba y cómo se integra.
+Cada relanzamiento cambió algo concreto en la forma de trabajar del equipo:
+
+| Retrospectiva | Qué mostró | Acuerdo que entró al plan siguiente |
+|---|---|---|
+| Sprint 1 | El backend avanzaba más rápido que las aplicaciones | Integrar cada historia de punta a punta a través del API Gateway |
+| Sprint 2 | Las restricciones de la suscripción de Azure se descubrían recién al desplegar | Verificarlas antes de planificar y definir el despliegue como código |
+| Sprint 3 | La cotización se calculaba sobre una evaluación de riesgo simulada | Reemplazarla por el Risk Service y completar los eventos entre Investment e Invoicing |
+| Sprint 4 | La mensajería solo funcionaba en local y la integración continua no revisaba secretos ni dependencias | Llevar los eventos a la nube y añadir controles de seguridad y de cobertura a los pipelines |
+| Sprint 5 | Faltaban observabilidad, pruebas de las integraciones externas y pruebas de punta a punta sobre el backend real | Desplegar en Azure Kubernetes Service con GitOps, SLOs y alertas, y probar contra servidores simulados y en el navegador |
+
+El último relanzamiento ajustó además el alcance: con la capacidad del Sprint 6 ocupada en gran parte por el despliegue final, el equipo comprometió 10 story points en lugar de los 18 que quedaban del MVP, en vez de aceptar un Sprint Goal que no podría cumplir. Los dos procesos siguientes aplican la misma lógica a la calidad: dejar explícito, antes de construir, cómo se prueba y cómo se integra.
 
 ### 6.4.2. Proceso de plan de pruebas del sprint
 
@@ -8195,16 +8226,19 @@ La estrategia distingue seis niveles de prueba, cada uno con su herramienta, su 
 
 El informe de pruebas solo se emite cuando se cumplen los criterios de salida: ningún defecto crítico o alto abierto, el 100% de los casos de aceptación ejecutados, la suite automatizada en verde y la evidencia adjunta. Los defectos se clasifican en cuatro severidades, crítico, alto, medio y leve, como en el informe de pruebas de la directiva de SANIPES.
 
-**Estado de adopción al 14 de octubre de 2026**
+**Estado de adopción**
 
-| Elemento del proceso | Estado | Evidencia o brecha |
+El proceso se definió el 14 de octubre de 2026 y el equipo fue incorporando sus niveles de prueba en cada relanzamiento. La tabla resume su estado al cierre del Sprint 6.
+
+| Elemento del proceso | Estado | Cómo se aplica en Vankoo |
 |---|---|---|
-| Pruebas unitarias | Aplicado | Finance, Investment e Invoicing concentran la suite ([5.2.1.4](#5214-testing-suite-evidence-for-sprint-review), [5.2.2.4](#5224-testing-suite-evidence-for-sprint-review) y [5.2.3.4](#5234-testing-suite-evidence-for-sprint-review)). |
-| Pruebas de integración con infraestructura real | Parcial | Finance usa Testcontainers con Kafka y Axon Server ([5.1.1](#511-software-development-environment-configuration)). Los demás servicios aún no. |
-| Escenarios de aceptación ejecutables | Parcial | Escenarios BDD de US01 en Invoicing y de US03 en Investment. Los de US04, US06 y US07 siguen marcados como pendientes. |
-| Pruebas de contrato y de sistema | Pendiente | Aún no existen suites de contrato entre servicios ni pruebas E2E en navegador o emulador. |
-| Pruebas de seguridad | Pendiente | No hay análisis de dependencias ni escaneo dinámico. |
-| Informe de pruebas por sprint | Parcial | El capítulo V documenta las pruebas de cada sprint, pero sin clasificar los defectos por severidad. |
+| Pruebas unitarias | Aplicado | Cada servicio y la aplicación móvil mantienen su suite unitaria, que el pipeline ejecuta en cada pull request. |
+| Pruebas de integración | Aplicado | Los servicios con mensajería y pagos se prueban contra Kafka, Axon Server y bases de datos reales en contenedores, y las integraciones con Stripe, Amazon S3 y el OCR contra servidores simulados. |
+| Escenarios de aceptación ejecutables | Aplicado | Los criterios de aceptación en Gherkin se ejecutan con Cucumber en el Investment Service y con Reqnroll en el Invoicing Service, como parte de su suite. |
+| Pruebas de sistema | Aplicado | Las pruebas de punta a punta de la MYPE Web, con Playwright y axe, se ejecutan contra la plataforma desplegada. |
+| Pruebas de seguridad | Aplicado | Los pipelines escanean las imágenes y bloquean las vulnerabilidades críticas con corrección disponible, y un escaneo de OWASP ZAP revisa la web desplegada. |
+| Pruebas de rendimiento | Aplicado | Pruebas de humo, carga y estrés con k6 contra el clúster, en las que el autoescalado respondió como se esperaba. |
+| Informe de pruebas con defectos por severidad | Aplicado | El informe de pruebas del release final clasifica los defectos en crítico, alto, medio y leve ([6.10](#610-pase-a-producción-según-la-directiva-de-sanipes)). |
 
 ### 6.4.3. Proceso de integración y pase a producción
 
@@ -8222,13 +8256,13 @@ La integración sigue el orden de las dependencias reales del sistema. Cada capa
 | Orden | Capa | Verificación antes de continuar |
 |---|---|---|
 | 1 | Kafka y la base de datos de cada servicio | Healthcheck de disponibilidad |
-| 2 | Discovery Server (solo en el entorno local) | Cada servicio aparece registrado |
+| 2 | Discovery Server | Cada servicio aparece registrado |
 | 3 | IAM Service | El inicio de sesión emite un token válido |
 | 4 | API Gateway | Rutas, validación del JWT y preflight CORS desde un navegador |
 | 5 | Profile, Invoicing, Investment y Finance | Contratos entre servicios |
 | 6 | Web MYPE y app del inversionista | Pruebas de sistema de punta a punta |
 
-En Azure no se usa el Discovery Server, porque el gateway resuelve los servicios por el DNS interno del Container Apps Environment ([5.2.3.7](#5237-software-deployment-evidence-for-sprint-review)).
+En Azure Container Apps no se usaba el Discovery Server, porque el gateway resolvía los servicios por el DNS interno del entorno ([5.2.3.7](#5237-software-deployment-evidence-for-sprint-review)). En Azure Kubernetes Service vuelve a desplegarse, igual que en el entorno local, de modo que el orden de integración es el mismo en todos los entornos ([5.2.6.7](#5267-software-deployment-evidence-for-sprint-review)).
 
 Los dos procesos reparten responsabilidades según los roles TSP. Todo el equipo desarrolla, abre pull requests y corrige los defectos de su propio código.
 
@@ -8240,23 +8274,23 @@ Los dos procesos reparten responsabilidades según los roles TSP. Todo el equipo
 | Vilca Saboya, Diego · Gestor de calidad y proceso | Define la estrategia, prepara el ambiente y emite el informe de pruebas | Da la conformidad de pruebas y supervisa la marcha blanca |
 | Sulca Gonzales, Paúl · Administrador de requerimientos y soporte | Deriva los casos de prueba de los criterios de aceptación | Revisa el código como dueño y da la conformidad de seguridad |
 
-**Estado de adopción al 14 de octubre de 2026**
+**Estado de adopción**
 
-| Elemento del proceso | Estado | Evidencia o brecha |
+| Elemento del proceso | Estado | Cómo se aplica en Vankoo |
 |---|---|---|
 | Pull request hacia `develop` con GitFlow | Aplicado | Todo el código entra por pull request ([5.1.2](#512-source-code-management)). |
-| Pipeline de CI por pull request | Parcial | Finance e Invoicing tienen un workflow de GitHub Actions sobre `develop`. Los demás repositorios de código aún no. |
-| Rama de integración protegida | Parcial | `develop` de Finance exige una aprobación y resolver las conversaciones antes de fusionar. El resto de repositorios no protege su rama. |
-| Dueño de código con CODEOWNERS | Parcial | Definido en Investment Service y en el repositorio de este informe. |
-| Despliegue reproducible | Aplicado | Infraestructura como código con Terraform y scripts de operación ([5.2.3.7](#5237-software-deployment-evidence-for-sprint-review)). |
-| Ambiente de pruebas compartido | Pendiente | El sistema completo corre en Docker Compose en la máquina de cada integrante y en Azure, sin un ambiente intermedio. |
-| Tres conformidades, marcha blanca y reversión | Pendiente | Existen ramas `release/v0.1.0`, pero el pase aún no exige conformidades ni tiene marcha blanca ni reversión automática. |
+| Pipeline de integración continua | Aplicado | Los servicios del backend, la función serverless y la infraestructura validan cada pull request en su pipeline antes de fusionarse. |
+| Revisión por un segundo integrante | Aplicado | Los servicios centrales definen dueños de código con CODEOWNERS, y el Finance Service exige una aprobación para fusionar en `develop`. |
+| Despliegue reproducible | Aplicado | Terraform, scripts de operación y manifiestos de Kubernetes. El traslado del clúster a otra suscripción con los mismos scripts lo confirmó ([5.2.6.7](#5267-software-deployment-evidence-for-sprint-review)). |
+| Ambiente de validación compartido | Aplicado | Los cambios de infraestructura se validan en el clúster desde su rama antes de fusionarse en `develop`. |
+| Reversión | Aplicado | Con GitOps se revierte el commit y Argo CD restaura la versión anterior sin cortar el servicio, como se comprobó en un simulacro ([5.2.6.7](#5267-software-deployment-evidence-for-sprint-review)). |
+| Tres conformidades y marcha blanca | Aplicado | Las conformidades funcional, de pruebas y de seguridad y la marcha blanca del release final se documentan en [6.10](#610-pase-a-producción-según-la-directiva-de-sanipes). |
 
 ## 6.5. Normas ISO aplicables a Vankoo
 
 <!-- Normas internacionales que sirven de marco al proceso del equipo: ISO/IEC/IEEE 12207 para los procesos del ciclo de vida y NTP-ISO/IEC 27001 para la seguridad de la información. Qué se toma de cada una, cómo se aplica y qué falta. -->
 
-Vankoo es un proyecto pequeño por el número de personas, cinco, pero construye un sistema de microservicios en cuatro lenguajes que mueve dinero y datos personales. Dos normas sirven de marco para revisar su proceso: la ISO/IEC/IEEE 12207:2026, sobre los procesos del ciclo de vida del software, y la NTP-ISO/IEC 27001:2022, sobre la seguridad de la información. El equipo no busca certificarse en ninguna de las dos ni las adopta completas. Las usa como referencia para comprobar qué procesos y controles ya cubre y cuáles le faltan.
+Vankoo es un proyecto pequeño por el número de personas, cinco, pero construye un sistema de microservicios en cinco lenguajes (Java, C#, TypeScript, Python y Kotlin) que mueve dinero y datos personales. Dos normas sirven de marco para revisar su proceso: la ISO/IEC/IEEE 12207:2026, sobre los procesos del ciclo de vida del software, y la NTP-ISO/IEC 27001:2022, sobre la seguridad de la información. El equipo no busca certificarse en ninguna de las dos ni las adopta completas. Las usa como referencia para comprobar qué procesos y controles ya cubre y cuáles le faltan.
 
 ### 6.5.1. ISO/IEC/IEEE 12207:2026: procesos del ciclo de vida
 
@@ -8267,24 +8301,24 @@ La segunda edición de la norma, publicada en abril de 2026, organiza los proces
 | Grupo | Proceso (cláusula) | Cómo lo aplica Vankoo | Evidencia | Estado |
 |---|---|---|---|---|
 | Habilitación organizacional | Gestión del modelo de ciclo de vida (6.2.1) | TSP sobre Scrum: lanzamiento, sprints de dos semanas, relanzamientos y postmortem. | [6.1](#61-tsp-launch-overview) y [6.4.1](#641-ciclo-tsp-sobre-los-sprints) | Aplicado |
-| Habilitación organizacional | Gestión de la infraestructura (6.2.2) | Entorno local con Docker Compose y nube en Azure definida con Terraform. | [5.1.1](#511-software-development-environment-configuration) y [5.2.3.7](#5237-software-deployment-evidence-for-sprint-review) | Aplicado |
+| Habilitación organizacional | Gestión de la infraestructura (6.2.2) | Entorno local con Docker Compose, Azure Container Apps definido con Terraform y, desde el Sprint 6, Azure Kubernetes Service con GitOps. | [5.1.1](#511-software-development-environment-configuration), [5.2.3.7](#5237-software-deployment-evidence-for-sprint-review) y [5.2.6.7](#5267-software-deployment-evidence-for-sprint-review) | Aplicado |
 | Gestión técnica | Planificación del proyecto (6.3.1) | Plan de seis sprints y Sprint Planning con goal, story points y tareas estimadas en horas. | [6.3.2](#632-línea-de-corte-del-mvp-y-plan-de-sprints) y Sprint Planning de cada sprint | Aplicado |
 | Gestión técnica | Evaluación y control del proyecto (6.3.2) | Reunión de seguimiento con acta, Sprint Review y retrospectiva. | Actas y Sprint Planning de cada sprint | Aplicado |
-| Gestión técnica | Gestión de decisiones (6.3.3) | Registros de decisiones de arquitectura (ADR). | ADR de Finance sobre Axon Server | Parcial |
-| Gestión técnica | Gestión de riesgos (6.3.4) | Riesgos detectados en las retrospectivas, como las restricciones de la suscripción de Azure. | [5.2.3.1](#5231-sprint-planning-3) | Parcial |
+| Gestión técnica | Gestión de decisiones (6.3.3) | Registros de decisiones de arquitectura (ADR) y riesgos aceptados documentados junto a la infraestructura. | Seis ADR en Vankoo Docs y riesgos aceptados de Vankoo Infra | Parcial |
+| Gestión técnica | Gestión de riesgos (6.3.4) | Inventario de activos, matriz de probabilidad e impacto y respuesta a cada riesgo. | [6.9](#69-gestión-de-riesgos-y-continuidad-del-proceso) | Aplicado |
 | Gestión técnica | Gestión de la configuración (6.3.5) | GitFlow, Semantic Versioning, Conventional Commits e infraestructura como código. | [5.1.2](#512-source-code-management) y [5.2.3.7](#5237-software-deployment-evidence-for-sprint-review) | Aplicado |
 | Gestión técnica | Gestión de la información (6.3.6) | Informe versionado en Markdown con registro de versiones y documentación OpenAPI de cada servicio. | Registro de versiones y secciones 6 de cada sprint | Aplicado |
-| Gestión técnica | Medición (6.3.7) | Story points comprometidos, pruebas por sprint y defectos por fase. | [6.6](#66-métricas-de-calidad-del-equipo) | Parcial |
-| Gestión técnica | Aseguramiento de la calidad (6.3.8) | Revisión por pull request y procesos de pruebas e integración. | [6.4.2](#642-proceso-de-plan-de-pruebas-del-sprint) y [6.4.3](#643-proceso-de-integración-y-pase-a-producción) | Parcial |
+| Gestión técnica | Medición (6.3.7) | Story points comprometidos, pruebas por sprint, SLOs del despliegue y perfil de calidad por servicio. Falta registrar el tiempo por fase. | [6.6](#66-métricas-de-calidad-del-equipo) y [6.7](#67-gestión-de-la-calidad-tsp) | Parcial |
+| Gestión técnica | Aseguramiento de la calidad (6.3.8) | Revisión por pull request, procesos de pruebas e integración y gestión de la calidad del TSP. | [6.4.2](#642-proceso-de-plan-de-pruebas-del-sprint), [6.4.3](#643-proceso-de-integración-y-pase-a-producción) y [6.7](#67-gestión-de-la-calidad-tsp) | Aplicado |
 | Técnicos | Análisis del negocio o de la misión (6.4.1) | Problemática con fuentes, mini revisión de la literatura y Lean UX. | [1.2](#12-solution-profile) | Aplicado |
 | Técnicos | Necesidades y requisitos de los interesados (6.4.2) | Entrevistas a los dos segmentos, needfinding y To-Be Scenario Mapping. | [2.2](#22-entrevistas), [2.3](#23-needfinding) y [3.1](#31-to-be-scenario-mapping) | Aplicado |
 | Técnicos | Requisitos del sistema (6.4.3) | User stories con criterios en Gherkin y backlog priorizado. | [3.2](#32-user-stories) a [3.4](#34-product-backlog) | Aplicado |
 | Técnicos | Arquitectura del sistema (6.4.4) | Diagramas C4 de contexto, contenedores y componentes. | [4.6](#46-domain-driven-software-architecture) | Aplicado |
 | Técnicos | Diseño (6.4.5) | Guía de estilo, arquitectura de información, wireframes, mock-ups, clases y base de datos. | [4.1](#41-style-guidelines) a [4.5](#45-web-applications-prototyping), [4.7](#47-software-object-oriented-design) y [4.8](#48-database-design) | Aplicado |
 | Técnicos | Implementación (6.4.7) | Microservicios y aplicaciones construidos por sprint. | Development Evidence de cada sprint | Aplicado |
-| Técnicos | Integración (6.4.8) | Integración de las aplicaciones con los servicios a través del API Gateway y de Kafka. | Execution Evidence de cada sprint y [6.4.3](#643-proceso-de-integración-y-pase-a-producción) | Parcial |
-| Técnicos | Verificación (6.4.9) | Pruebas unitarias, de integración y escenarios BDD. | Testing Suite Evidence de cada sprint | Parcial |
-| Técnicos | Transición (6.4.10) | Despliegue de los servicios en Azure Container Apps. | Software Deployment Evidence de cada sprint | Aplicado |
+| Técnicos | Integración (6.4.8) | Integración de las aplicaciones con los servicios a través del API Gateway y de Kafka, en local y en el clúster de la nube. | Execution Evidence de cada sprint y [6.4.3](#643-proceso-de-integración-y-pase-a-producción) | Aplicado |
+| Técnicos | Verificación (6.4.9) | Pruebas unitarias, de integración, de aceptación, de punta a punta, de rendimiento y de seguridad. | Testing Suite Evidence de cada sprint y [6.4.2](#642-proceso-de-plan-de-pruebas-del-sprint) | Aplicado |
+| Técnicos | Transición (6.4.10) | Despliegue en Azure Container Apps hasta el Sprint 5 y en Azure Kubernetes Service con Argo CD en el Sprint 6. | Software Deployment Evidence de cada sprint | Aplicado |
 | Técnicos | Validación (6.4.11) | Hipótesis Lean UX contrastadas con entrevistas y aceptación del Product Owner. Las métricas con usuarios reales siguen pendientes. | [2.2.3](#223-análisis-de-entrevistas) y Avance de Conclusiones | Parcial |
 
 Quedan fuera del conjunto adaptado, con su justificación:
@@ -8307,42 +8341,119 @@ Un sistema de gestión completo exige definir su alcance, evaluar los riesgos y 
 |---|---|---|
 | 5.15 Control de acceso, 5.16 Gestión de identidades y 8.5 Autenticación segura | El IAM Service emite tokens JWT. El API Gateway valida el token en cada petición y agrega la identidad del usuario (`X-User-Id`), y cada servicio comprueba que el usuario sea dueño del recurso que consulta o modifica. | Aplicado |
 | 5.17 Información de autenticación | El IAM Service guarda las contraseñas con hash BCrypt, nunca en texto plano. | Aplicado |
-| 5.23 Seguridad de la información en el uso de servicios en la nube | Los recursos de Azure se definen con Terraform en un grupo de recursos propio, con el estado compartido en Azure Storage. Falta una política escrita de uso de la nube. | Parcial |
-| 5.24 a 5.27 Gestión de incidentes | No hay un procedimiento de respuesta a incidentes. La marcha blanca y la reversión del proceso de [6.4.3](#643-proceso-de-integración-y-pase-a-producción) son el primer paso. | Pendiente |
+| 5.23 Seguridad de la información en el uso de servicios en la nube | Los recursos de Azure se definen con Terraform y scripts en un grupo de recursos propio, y los riesgos aceptados del clúster quedan documentados en Vankoo Infra. Falta una política escrita de uso de la nube. | Parcial |
+| 5.24 a 5.27 Gestión de incidentes | Las alertas de Prometheus tienen un *runbook* que indica qué revisar ante cada una, y la reversión por Git está probada. Falta un procedimiento formal de respuesta y registro de incidentes. | Parcial |
 | 5.34 Privacidad y protección de datos personales | Los perfiles guardan datos personales sujetos a la Ley N.° 29733, Ley de Protección de Datos Personales (Congreso de la República del Perú, 2011). Faltan la política de privacidad y el tratamiento formal de esos datos. | Pendiente |
-| 8.4 Acceso al código fuente | El código vive en la organización de GitHub del equipo y entra por pull request. CODEOWNERS y la protección de rama existen solo en algunos repositorios. | Parcial |
-| 8.8 Gestión de vulnerabilidades técnicas | Ningún repositorio analiza automáticamente sus dependencias. | Pendiente |
+| 8.2 Derechos de acceso privilegiado | En el clúster hay un rol de lectura, sin acceso a los secretos, y otro de operación, que no permite ejecutar comandos dentro de los contenedores. El acceso de administración con cuentas locales del clúster queda como riesgo aceptado. | Parcial |
+| 8.4 Acceso al código fuente | El código vive en la organización de GitHub del equipo, entra por pull request y los servicios centrales definen sus dueños de código. | Aplicado |
+| 8.8 Gestión de vulnerabilidades técnicas | Trivy escanea las imágenes en el pipeline de entrega y bloquea la publicación ante vulnerabilidades críticas con corrección disponible. Las que no tienen corrección quedan registradas como riesgo aceptado con fecha de revisión. | Aplicado |
 | 8.9 Gestión de la configuración | GitFlow, Semantic Versioning e infraestructura como código con Terraform. | Aplicado |
-| 8.15 Registro y 8.16 Actividades de monitoreo | Cada contenedor emite sus propios logs, pero no hay registro centralizado ni alertas. | Pendiente |
-| 8.24 Uso de criptografía | El gateway se expone por HTTPS y los tokens JWT van firmados. Las contraseñas de las bases de datos y la clave del JWT las genera Terraform y se guardan como secretos de Container Apps. Falta definir la rotación de claves. | Parcial |
-| 8.25 Ciclo de vida de desarrollo seguro | Los procesos de [6.4.2](#642-proceso-de-plan-de-pruebas-del-sprint) y [6.4.3](#643-proceso-de-integración-y-pase-a-producción) fijan dónde entran la seguridad y su conformidad. | Parcial |
+| 8.15 Registro y 8.16 Actividades de monitoreo | Prometheus, Grafana y Alertmanager vigilan la disponibilidad, la latencia y el estado de los pods con SLOs y alertas. Los registros de cada pod aún no se centralizan. | Parcial |
+| 8.24 Uso de criptografía | La plataforma se expone por HTTPS con un certificado de Let's Encrypt que se renueva solo, y los tokens JWT van firmados. Las claves viven en secretos de Kubernetes y nunca en Git. Falta definir la rotación de claves. | Parcial |
+| 8.25 Ciclo de vida de desarrollo seguro | Los procesos de [6.4.2](#642-proceso-de-plan-de-pruebas-del-sprint) y [6.4.3](#643-proceso-de-integración-y-pase-a-producción) fijan dónde entran la seguridad y su conformidad, y los pipelines escanean las imágenes antes de publicarlas. | Aplicado |
 | 8.26 Requisitos de seguridad de la aplicación | Las historias incluyen la propiedad de los recursos y la idempotencia de los pagos (TS06). La verificación biométrica (US19) quedó fuera del MVP. | Parcial |
-| 8.27 Arquitectura de sistemas seguros | Solo el API Gateway es accesible desde Internet. Los microservicios tienen ingress interno dentro del Container Apps Environment. | Aplicado |
-| 8.28 Codificación segura | Guías de estilo por lenguaje y revisión de cada pull request. El pipeline de Invoicing verifica el formato del código. Falta un análisis estático de seguridad. | Parcial |
-| 8.29 Pruebas de seguridad en desarrollo y aceptación | Previstas como un nivel del plan de pruebas, aún sin herramientas en uso. | Pendiente |
+| 8.27 Arquitectura de sistemas seguros | Solo el controlador de Ingress es accesible desde Internet. Los servicios del clúster son internos, las políticas de red solo admiten el tráfico necesario y cada carga corre con su propia cuenta de servicio, sin token de la API de Kubernetes. | Aplicado |
+| 8.28 Codificación segura | Guías de estilo por lenguaje, revisión de cada pull request y verificación del formato y de la calidad del código en los pipelines. | Aplicado |
+| 8.29 Pruebas de seguridad en desarrollo y aceptación | Escaneo base de OWASP ZAP sobre la web desplegada, sin alertas altas. Sus hallazgos medios y bajos se corrigen en la configuración de nginx. | Aplicado |
 | 8.31 Separación de los entornos de desarrollo, prueba y producción | El entorno local con Docker Compose está separado de Azure, pero no existe un ambiente de pruebas intermedio. | Parcial |
-| 8.32 Gestión de cambios | Todo cambio entra por pull request y las decisiones de arquitectura quedan en ADR. Falta exigir revisión en todos los repositorios. | Parcial |
+| 8.32 Gestión de cambios | Todo cambio entra por pull request, los cambios del clúster se aplican solo desde Git y las decisiones de arquitectura quedan en ADR. | Aplicado |
 | 8.33 Información de las pruebas | Las evidencias usan cuentas y datos de prueba en el entorno local. Falta una regla escrita que prohíba usar datos personales reales. | Parcial |
 
-El equipo propone adoptar los controles pendientes en el orden de menor costo y mayor efecto. Primero, CODEOWNERS, protección de `develop` y pipeline de CI en todos los repositorios de código (8.4 y 8.32), que se configuran en horas. Después, el análisis de dependencias dentro del pipeline (8.8) y un ambiente de pruebas compartido (8.31). Por último, las pruebas de seguridad dinámicas (8.29) y la política de privacidad (5.34), antes de operar con usuarios reales.
+En octubre el equipo propuso adoptar los controles pendientes en el orden de menor costo y mayor efecto. Al cierre del Sprint 6 ya se aplican la gestión de vulnerabilidades (8.8), las pruebas de seguridad (8.29) y la gestión de cambios (8.32), y avanzaron el monitoreo (8.15 y 8.16) y la respuesta a incidentes (5.24 a 5.27). Quedan para antes de operar con usuarios reales la política de privacidad (5.34) y un ambiente de pruebas separado de producción (8.31).
 
 ### 6.5.3. ISO/IEC 15504: capacidad de los procesos
 
-<!-- Nivel de capacidad de los procesos del equipo según ISO/IEC 15504, evaluado sobre un microservicio (Risk Service). -->
+La ISO/IEC 15504 define cómo evaluar la capacidad de un proceso en una escala de seis niveles, del 0 (incompleto) al 5 (en optimización), y hoy continúa en la familia ISO/IEC 33000 (ISO/IEC, 2003). Cada nivel se alcanza cuando sus atributos de proceso se cumplen ampliamente o por completo. Los atributos se califican como N (no alcanzado, hasta 15%), P (parcialmente, hasta 50%), L (ampliamente, hasta 85%) y F (completamente, más de 85%). En Vankoo interesan los tres primeros niveles:
+
+| Nivel | Nombre | Qué exige en Vankoo |
+|---|---|---|
+| 0 | Incompleto | El proceso no se realiza o no logra su propósito. |
+| 1 | Realizado | El proceso logra sus resultados, aunque sin un plan propio. |
+| 2 | Gestionado | El proceso se planifica y se le da seguimiento, y sus productos de trabajo se controlan y se revisan. |
+
+El 28 de octubre de 2026 el equipo evaluó cinco procesos sobre el Risk Service, el servicio más reciente en ese momento. Al cierre del Sprint 6 los volvió a evaluar sobre el conjunto del equipo, con la evidencia de los relanzamientos posteriores:
+
+| Proceso | Octubre (Risk Service) | Cierre del Sprint 6 (equipo) | Evidencia al cierre |
+|---|---|---|---|
+| Implementación | Nivel 2 | Nivel 2 | Cada historia se descompone en tareas estimadas en horas, se sigue en Jira y su código entra por pull request ([5.2](#52-landing-page-services--applications-implementation)). |
+| Verificación | Nivel 2 | Nivel 2 | El plan de pruebas fija niveles, responsables y criterios de salida, y los pipelines ejecutan la suite en cada pull request ([6.4.2](#642-proceso-de-plan-de-pruebas-del-sprint)). |
+| Gestión de la configuración | Nivel 1 | Nivel 1 | GitFlow, Conventional Commits e infraestructura como código. Para llegar al nivel 2 falta etiquetar cada release de los servicios con Semantic Versioning. |
+| Transición | Nivel 1 | Nivel 2 | El despliegue se planifica en cada sprint, es reproducible con Terraform, scripts y GitOps, y su reversión está probada ([5.2.6.7](#5267-software-deployment-evidence-for-sprint-review)). |
+| Aseguramiento de la calidad | Nivel 0 | Nivel 1 | Los dueños de código, la revisión antes de fusionar y los controles automáticos de calidad y seguridad ya forman parte del flujo de trabajo ([6.4.3](#643-proceso-de-integración-y-pase-a-producción)). |
+
+La reevaluación confirma la lectura del TSP: la capacidad sube cuando cada relanzamiento convierte una debilidad detectada en una práctica del proceso. La siguiente mejora es llevar la gestión de la configuración y el aseguramiento de la calidad al nivel 2, con releases versionados y revisión obligatoria en todos los servicios.
+
+### 6.5.4. ISO/IEC 29110: perfil básico para entidades muy pequeñas
+
+La ISO/IEC 29110 está pensada para entidades muy pequeñas, de hasta 25 personas, que no pueden sostener la ISO/IEC/IEEE 12207 completa. Su perfil básico reduce el ciclo de vida a dos procesos, la gestión del proyecto (PM) y la implementación del software (SI), y admite cualquier enfoque de desarrollo, incluidos los ágiles (ISO/IEC, 2025). Con cinco integrantes, el equipo de Vankoo encaja en ese alcance, por lo que el perfil básico sirve como lista de comprobación más cercana a su realidad que la 12207.
+
+Los roles del perfil se cubren con los roles TSP y Scrum del equipo:
+
+| Rol de la ISO/IEC 29110 | Quién lo asume en Vankoo |
+|---|---|
+| Cliente | El Product Owner, Salim, que representa a la MYPE y al inversionista y acepta cada incremento |
+| Gerente del proyecto | El gestor de planificación y Scrum Master, Daniel |
+| Líder técnico | La gestora de desarrollo, Anjali |
+| Equipo de trabajo | Los cinco integrantes, que analizan, diseñan, programan y prueban |
+
+**Gestión del proyecto (PM).** Sus cuatro actividades coinciden con el ciclo TSP sobre los sprints. La planificación y la ejecución se repiten en cada relanzamiento, y el cierre ocurre una sola vez, al terminar el Sprint 6.
+
+| Actividad | Cómo se realiza en Vankoo | Evidencia |
+|---|---|---|
+| PM.01 Planificación del proyecto | Sprint Planning con Sprint Goal, historias, tareas estimadas en horas, riesgos y estrategia de versiones | Sprint Planning y Sprint Backlog de cada sprint, [6.9](#69-gestión-de-riesgos-y-continuidad-del-proceso) |
+| PM.02 Ejecución del plan | Reunión de seguimiento con acta, avance en Jira y cambios de alcance aprobados por el Product Owner | Actas de reunión de cada sprint |
+| PM.03 Evaluación y control | Sprint Review y retrospectiva, que comparan lo planificado con lo logrado y fijan acciones correctivas | [6.4.1](#641-ciclo-tsp-sobre-los-sprints) |
+| PM.04 Cierre del proyecto | Postmortem del proyecto y aceptación del producto final | [6.11](#611-postmortem-del-proyecto) |
+
+![BPMN de la gestión del proyecto según la ISO/IEC 29110](assets/cap6-team-software-process/bpmn/04-29110-gestion-del-proyecto.png)
+
+**Implementación del software (SI).** Sus seis actividades recorren una historia desde su especificación hasta el incremento aceptado, y se apoyan en los procesos de pruebas e integración de [6.4](#64-procesos-del-equipo-modelados-en-bpmn).
+
+| Actividad | Cómo se realiza en Vankoo | Evidencia |
+|---|---|---|
+| SI.01 Inicio de la implementación | El equipo revisa el plan del sprint y prepara su entorno con Docker Compose | [5.1.1](#511-software-development-environment-configuration) |
+| SI.02 Análisis de requisitos | Historias con criterios de aceptación en Gherkin, validadas por el Product Owner | [3.2](#32-user-stories) |
+| SI.03 Diseño de arquitectura y detallado | Diagramas C4, diagramas de clases, contratos OpenAPI y ADR | [4.6](#46-domain-driven-software-architecture) y [4.7](#47-software-object-oriented-design) |
+| SI.04 Construcción | Código con sus pruebas unitarias, integrado por pull request | Development Evidence de cada sprint |
+| SI.05 Integración y pruebas | Pipeline de integración continua y pruebas de sistema y de aceptación | Testing Suite Evidence de cada sprint |
+| SI.06 Ensamblaje del producto | Despliegue con GitOps y documentación de servicios | Services Documentation y Software Deployment Evidence de cada sprint |
+
+![BPMN de la implementación del software según la ISO/IEC 29110](assets/cap6-team-software-process/bpmn/05-29110-implementacion-del-software.png)
+
+Los dos diagramas comparten la misma lógica de bucles. En la gestión del proyecto, una desviación del plan genera una acción correctiva que vuelve a la ejecución, y cada sprint que no es el último vuelve a la planificación. En la implementación, un pull request rechazado o un defecto crítico devuelven la historia a la construcción antes de ensamblar el incremento. Las fuentes `.bpmn` están junto a las imágenes en `assets/cap6-team-software-process/bpmn/`.
+
+### 6.5.5. ISO/IEC/IEEE 15939: proceso de medición
+
+La ISO/IEC/IEEE 15939 define el proceso de medición en cuatro actividades: establecer y mantener el compromiso con la medición, prepararla, realizarla y evaluarla (ISO/IEC/IEEE, 2017). Su modelo de información parte de una necesidad de información, define las medidas base que se recolectan, las combina en indicadores y fija el criterio con el que se toma una decisión. En Vankoo el compromiso lo asume el gestor de planificación, la preparación ocurre en el Sprint Planning, la recolección durante el sprint y la evaluación en la retrospectiva.
+
+| Necesidad de información | Medidas base | Indicador | Criterio de decisión | Responsable |
+|---|---|---|---|---|
+| ¿Cuánto puede comprometer el equipo? | Story points comprometidos y aceptados por sprint | Velocidad de los últimos sprints | No comprometer más de la velocidad de referencia | Gestor de planificación |
+| ¿El producto conserva su calidad? | Casos de prueba ejecutados, aprobados y fallidos | Pruebas aprobadas sobre ejecutadas | Ningún fallo para cerrar una historia | Gestor de calidad |
+| ¿Las revisiones detienen los defectos? | Defectos por fase en que se detectan | Yield antes de las pruebas | 70% o más | Gestor de calidad |
+| ¿La plataforma desplegada responde? | Peticiones con error 5xx y latencia de cada petición | Disponibilidad y latencia p95 en ventanas de 5 minutos | 99% sin errores 5xx y p95 menor a 1 s, con alerta si se incumple | Líder de equipo |
+| ¿Las estimaciones son fiables? | Horas estimadas y horas reales por fase | Desviación entre lo estimado y lo real | Desviación menor al 20% | Gestor de planificación |
+
+Los valores de cada indicador se presentan en [6.6](#66-métricas-de-calidad-del-equipo). La evaluación de la medición también deja una decisión: el registro de horas reales por fase, necesario para el yield y para la desviación de las estimaciones, es la primera medida que el equipo debe incorporar si continúa el proyecto.
 
 ## 6.6. Métricas de calidad del equipo
 
 <!-- Datos de calidad del proceso: compromiso por sprint, pruebas registradas, defectos por fase de detección, yield y metas para el siguiente relanzamiento. -->
 
-El TSP pide que el equipo planifique y decida con sus propios datos de esfuerzo y de calidad. Esta sección reúne los datos que el equipo ya registra.
+El TSP pide que el equipo planifique y decida con sus propios datos de esfuerzo y de calidad. Esta sección reúne los datos que el equipo registró durante el proyecto.
 
 | Sprint | Story points comprometidos | Pruebas automatizadas registradas |
 |---|---|---|
 | Sprint 1 | 26 | 114 casos en Finance (82), Investment (20) e Invoicing (12) |
 | Sprint 2 | 29 | 16 casos en Invoicing para US01: 12 unitarios y 4 escenarios BDD |
 | Sprint 3 | 19 | 94 casos en Investment: 85 aprobados, 9 omitidos y ninguno fallido |
+| Sprint 4 | 19 | 250 casos en Profile y Notification, sin fallos |
+| Sprint 5 | 19 | 330 casos en Risk, sin fallos |
+| Sprint 6 | 10 | 59 casos en la aplicación móvil y 187 en Notification, sin fallos |
 
 Las cifras de pruebas no se suman entre sprints, porque cada sprint reporta la suite de los servicios que trabajó.
+
+La velocidad se mantuvo en 19 story points desde el Sprint 3, después de los 26 y 29 que se comprometieron en los Sprints 1 y 2 sin datos históricos. En el Sprint 6 el equipo comprometió 10, porque reservó capacidad para el despliegue final.
 
 Durante el primer ciclo del proyecto, hasta el 16 de septiembre de 2026, el equipo registró seis defectos según la fase en que se detectaron. Dos se detectaron en la revisión de código: un envío de eventos a Kafka sin confirmar el resultado y un manejador ubicado en el paquete equivocado. Cuatro se detectaron en pruebas: un conversor de JPA aplicado sobre un identificador, un error 500 en lugar de 400 ante una moneda no soportada, la clave del outbox sin serializar y una configuración rota de la app Android. Ninguno llegó a producción.
 
@@ -8353,61 +8464,205 @@ Durante el primer ciclo del proyecto, hasta el 16 de septiembre de 2026, el equi
 | Producción | 0 |
 | **Total** | **6** |
 
-Con estos datos, el yield del proceso, que es la proporción de defectos eliminados antes de la primera prueba, es de 2 de 6, un 33%. Humphrey (2000) propone como referencia eliminar al menos el 70% de los defectos antes de las pruebas. La diferencia confirma lo que muestran los procesos de [6.4](#64-procesos-del-equipo-modelados-en-bpmn): las revisiones existen, pero todavía no detienen a la mayoría de los defectos.
+Con estos datos, el yield del proceso, que es la proporción de defectos eliminados antes de la primera prueba, es de 2 de 6, un 33%. Humphrey (2000) propone como referencia eliminar al menos el 70% de los defectos antes de las pruebas. La diferencia confirmó lo que muestran los procesos de [6.4](#64-procesos-del-equipo-modelados-en-bpmn): las revisiones existían, pero todavía no detenían a la mayoría de los defectos.
 
-El equipo propone las siguientes metas para validarlas en el próximo relanzamiento:
+En el Sprint 6 un defecto sí llegó al entorno desplegado. El 25 de noviembre Axon Server, el almacén de eventos del Finance Service, se reinició al vencer su periodo de prueba sin licencia y, como solo persistía su carpeta de control, perdió los eventos y dejó sin servicio las recargas y las inversiones. Se corrigió el mismo día llevando sus carpetas de eventos y de registros al disco persistente y conectándolo a la plataforma de Axoniq para obtener la licencia de desarrollo. Ninguna prueba cubría el reinicio de un almacén con estado, y esa es la lección que el equipo lleva al plan de pruebas: verificar qué conserva cada almacén después de reiniciarse.
 
-| Indicador | Valor actual | Meta propuesta |
-|---|---|---|
-| Yield antes de las pruebas | 33% | 70% o más |
-| Defectos críticos en producción por release | 0 | 0 |
-| Pull requests fusionados con pipeline en verde y una aprobación | Exigido solo en Finance | 100% |
-| Criterios de aceptación con al menos un caso de prueba | Sin medir | 100% |
-| Tiempo registrado por fase en cada tarea | Sin medir | 100% de las tareas |
+La siguiente tabla contrasta las metas que el equipo se propuso en octubre con su valor al cierre del Sprint 6:
+
+| Indicador | Valor en octubre | Meta propuesta | Valor al cierre del Sprint 6 |
+|---|---|---|---|
+| Yield antes de las pruebas | 33% | 70% o más | Sin nueva medición, porque después del primer ciclo los defectos no se registraron por fase |
+| Defectos críticos en producción por release | 0 | 0 | 1, la pérdida de eventos de Axon Server, corregido el mismo día |
+| Disponibilidad y latencia del API desplegado | Sin medir | 99% sin errores 5xx y p95 menor a 1 s | Disponibilidad de 1 y p95 de 18 ms al momento de la captura de Grafana ([5.2.6.7](#5267-software-deployment-evidence-for-sprint-review)) |
+| Criterios de aceptación con al menos un caso de prueba | Sin medir | 100% | Sin medir |
+| Tiempo registrado por fase en cada tarea | Sin medir | 100% de las tareas | Sin medir, porque Jira registra la estimación en horas de cada tarea, pero no el tiempo real por fase |
 
 ## 6.7. Gestión de la calidad TSP
 
-<!-- Gestión de la calidad según el TSP: plan de calidad, perfil de calidad y PQI aplicados a Vankoo. -->
+En el TSP la calidad se gestiona sobre los defectos: el equipo fija metas de calidad, identifica dónde el producto se aleja de ellas y actúa antes de que los defectos lleguen a las pruebas o al usuario (Humphrey, 2000). Esta sección aplica a Vankoo el plan de calidad, el perfil de calidad y el índice de calidad del proceso (PQI) del TSP.
 
 ### 6.7.1. Plan y perfil de calidad
 
-<!-- Metas de la Tabla 3 del TSP y las cinco dimensiones del perfil de calidad. -->
+El plan de calidad de Vankoo adopta como metas las pautas de planificación de la calidad del TSP. Cinco de ellas forman el perfil de calidad de cada componente, y cada dimensión vale 1 cuando se cumple la meta y menos de 1 cuando se aleja de ella:
+
+| Dimensión del perfil | Meta del TSP | Qué indica si no se cumple |
+|---|---|---|
+| D1 Tiempo de diseño frente al de codificación | 1,0 o más | Se programa sin haber diseñado lo suficiente |
+| D2 Tiempo de revisión del diseño frente al de diseño | 0,5 o más | El diseño no se revisa antes de construir |
+| D3 Tiempo de revisión del código frente al de codificación | 0,5 o más | Las revisiones de código son demasiado rápidas |
+| D4 Defectos en compilación | 10 o menos por KLOC | Los defectos se descubren tarde, al compilar |
+| D5 Defectos en pruebas unitarias | 5 o menos por KLOC | Los defectos llegan a las pruebas |
+
+El PQI es el producto de las cinco dimensiones. Un componente con un PQI mayor a 0,4 suele estar libre de defectos, y uno por debajo de ese valor es candidato a una revisión o a una nueva inspección antes de las pruebas de integración.
 
 ### 6.7.2. Process Quality Index por microservicio
 
-<!-- Matriz PQI por servicio, diagnóstico y plan de acción de los servicios en riesgo. -->
+El equipo calculó el PQI de seis servicios con los datos del primer avance del proyecto. Como el tiempo por fase todavía no se registra, los tamaños, los tiempos y los defectos de la tabla son estimaciones del equipo hechas a partir del tamaño de cada servicio y de los defectos registrados en el primer ciclo. Sirven para comparar los servicios entre sí y ubicar dónde actuar, no como una medición exacta.
+
+| Servicio | Tamaño (KLOC) | D1 | D2 | D3 | D4 | D5 | PQI | Estado |
+|---|---|---|---|---|---|---|---|---|
+| API Gateway | 0,6 | 0,86 | 1,00 | 1,00 | 1,00 | 1,00 | 0,86 | Aprobado |
+| IAM Service | 2,4 | 0,80 | 0,92 | 0,93 | 1,00 | 1,00 | 0,68 | Aprobado |
+| Profile Service | 1,6 | 0,71 | 0,93 | 0,86 | 1,00 | 1,00 | 0,57 | Aprobado |
+| Investment Service | 3,2 | 0,54 | 0,69 | 0,46 | 1,00 | 1,00 | 0,17 | En riesgo |
+| Invoicing Service | 2,8 | 0,48 | 0,60 | 0,57 | 1,00 | 1,00 | 0,16 | En riesgo |
+| Finance Service | 4,5 | 0,31 | 0,55 | 0,44 | 0,62 | 0,67 | 0,03 | En riesgo |
+| **Total** | **15,1** | **0,62** | **0,78** | **0,71** | **0,94** | **0,94** | **0,41** | **3 de 6 aprobados** |
+
+Los tres servicios en riesgo coinciden en la dimensión más baja: se programó más tiempo del que se diseñó o se revisó. El plan de acción asignó cada servicio al rol TSP que podía corregir la causa, y sus acciones se reflejaron en los sprints siguientes:
+
+| Servicio | Causa | Acción del plan | Responsable | Qué se hizo después |
+|---|---|---|---|---|
+| Finance | Integraciones con Stripe y Kafka codificadas antes de diseñarlas, y cambios subidos sin compilar en local | Diseñar los flujos de depósito y webhook antes de codificar, y compilar y levantar la imagen antes de cada push | Gestora de desarrollo | Su pipeline compila y ejecuta las pruebas en cada pull request, y sus integraciones con Stripe se prueban contra un servidor simulado |
+| Invoicing | Contratos y reglas de negocio definidos mientras se programaba | Aprobar el contrato OpenAPI antes de codificar y separar en Jira las tareas de diseño y de codificación | Administrador de requerimientos y gestor de planificación | Las integraciones con Amazon S3 y el OCR se prueban contra servidores simulados y sus escenarios de aceptación corren con Reqnroll |
+| Investment | Revisiones de código rápidas y sin lista de verificación | Usar una lista de revisión y reactivar o justificar las pruebas omitidas | Gestor de calidad y proceso | Los escenarios de US06 y US07, antes marcados como pendientes, se automatizaron con Cucumber, junto con los de US11 |
 
 ### 6.7.3. Problemas de calidad por rol TSP
 
-<!-- Dos problemas de calidad y su solución por integrante, según la dimensión del perfil de calidad ligada a su rol. -->
+Cada rol se hizo cargo de la dimensión del perfil de calidad más ligada a su responsabilidad, y para ella identificó dos problemas concretos de Vankoo con su solución:
+
+| Rol y dimensión | Problema de calidad | Solución acordada |
+|---|---|---|
+| Líder de equipo · Revisión del diseño (D2) | Los ADR y los diagramas los elaboraba y aprobaba la misma persona | Subir cada ADR y diagrama por pull request con la aprobación de otro integrante y una lista corta de revisión de diseño |
+| Líder de equipo · Revisión del diseño (D2) | Ante un atraso, lo primero que se recortaba era la revisión del diseño | Reservar al menos la mitad del tiempo de diseño para revisarlo y, si hay atraso, recortar alcance y no la revisión |
+| Gestor de planificación · Diseño frente a código (D1) | Las tareas se estimaban como un solo bloque de implementación | Separar en Jira las tareas de diseño y de codificación, cada una con sus horas |
+| Gestor de planificación · Diseño frente a código (D1) | El tiempo real por fase no se registraba | Registrar las horas reales por fase antes de pasar una tarea a Done y comparar plan y real en la reunión semanal |
+| Gestor de calidad · Revisión de código (D3) | Las revisiones antes del merge eran rápidas y no se medían | Registrar en cada pull request el tiempo de revisión y los defectos hallados |
+| Gestor de calidad · Revisión de código (D3) | No existía una lista de verificación común | Crear una lista basada en los defectos ya registrados, como la confirmación de los envíos a Kafka |
+| Gestora de desarrollo · Defectos en compilación (D4) | Cambios de dependencias o del Dockerfile subidos sin compilar en local | Compilar y levantar la imagen antes de cada push |
+| Gestora de desarrollo · Defectos en compilación (D4) | Los defectos de compilación no se registraban por considerarse menores | Registrar la fase de compilación en el registro de defectos y medir los KLOC de cada servicio |
+| Requerimientos y soporte · Defectos en pruebas (D5) | Los criterios de aceptación no incluían casos límite ni de error | Derivar al menos un escenario en Gherkin por criterio, incluidos los de error, y mantener la trazabilidad entre requisito y prueba |
+| Requerimientos y soporte · Defectos en pruebas (D5) | Los datos de prueba no representaban facturas, monedas ni RUC reales | Mantener un conjunto de datos de prueba compartido con casos válidos e inválidos |
 
 ## 6.8. Estimación ágil del equipo
 
-<!-- Story points, escala, historia base y Planning Poker aplicados al backlog de Vankoo. -->
+El TSP pide que el equipo estime su propio trabajo y que sus planes se basen en datos. En Vankoo la estimación de las historias se hace en story points y la de las tareas del Sprint Backlog en horas. Esta sección explica cómo se estiman las historias y presenta una sesión de Planning Poker sobre las historias pendientes del MVP.
 
 ### 6.8.1. Story points y escala de referencia
 
-<!-- Elementos del story point (riesgo, complejidad y repetición), escala Fibonacci e historia base. -->
+Un story point no mide horas. Es una medida relativa que combina tres factores: el riesgo, que viene de la incertidumbre o de la dependencia de terceros, la complejidad del trabajo y la repetición de algo que el equipo ya sabe hacer. Tres historias del backlog muestran cada factor:
+
+| Factor | Historia | Story points | Por qué |
+|---|---|---|---|
+| Riesgo | TS04 Contrato REST de evaluación de riesgo | 8 | Depende de terceros: los padrones de SUNAT, las listas de sanciones y la búsqueda de noticias negativas |
+| Complejidad | TS06 Contrato REST de depósitos, billetera y pagos | 8 | Webhooks de Stripe, operaciones idempotentes y event sourcing con Axon |
+| Repetición | LPS03 Orientación de conversión y confianza | 3 | Secciones de la landing con el mismo patrón ya construido en LPS01 |
+
+El backlog usa la escala de Fibonacci (1, 2, 3, 5 y 8). Sus 30 historias suman 156 story points: 9 de 3, 13 de 5 y 8 de 8, y ninguna de 1 o 2. La historia base es LPS01, explicar la propuesta de valor en la landing, porque no tiene dependencias y es fácil de comprobar contra la definición de «hecho». Las historias ya comprometidas forman la matriz de referencia con la que se compara cada historia nueva:
+
+| Story points | Historias comprometidas en los Sprints 1 a 6 |
+|---|---|
+| 3 | LPS01, LPS03, US03, US05, US07, US10 y US11 |
+| 5 | LPS02, TS01, TS02, US06, US08, US12, US13, US14 y US18 |
+| 8 | TS03, TS04, TS05, TS06, US01, US02 y US09 |
+
+La sesión de estimación sigue tres reglas. El Product Owner presenta la historia y responde, pero no vota. La sesión dura como máximo dos horas. Ninguna historia se convierte a horas. Además, con una velocidad de 19 story points, una historia de más de 5 supera la cuarta parte del sprint y conviene dividirla antes de comprometerla.
 
 ### 6.8.2. Sesión de Planning Poker
 
-<!-- Sesión de estimación sobre las historias restantes del MVP y su efecto en el plan de los últimos sprints. -->
+Durante el Sprint 5 el equipo practicó Planning Poker sobre las historias que faltaban del MVP. El Product Owner leyó cada historia y sus criterios, el equipo aclaró dudas, cada integrante eligió una carta en privado y todos la revelaron a la vez. Cuando los votos diferían, el más alto y el más bajo explicaban su razón y se votaba de nuevo. El Scrum Master facilitó la sesión.
+
+| Historia | Estimación original | Primera votación | Argumento que cambió la estimación | Resultado |
+|---|---|---|---|---|
+| US11 Filtro de impacto positivo | 3 | 2, 3, 2 y 5 | El marketplace ya filtraba por certificación verde en el backend, así que faltaba sobre todo la interfaz: era repetición, no complejidad | 2 |
+| US09 Compra de fracciones | 8 | 8, 5, 13 y 8 | Invertir exige dos llamadas, el débito de la billetera en Finance y la participación en Investment, y si la segunda falla hay que devolver el dinero | Dividir en US09a Invertir en una fracción (3) y US09b Cobro seguro de la fracción (5) |
+
+La sesión fue una práctica de la técnica, y el backlog del informe conserva sus estimaciones originales para no alterar la línea base de velocidad. Aun así, el desacuerdo resultó útil: el voto de 13 en US09 señaló el riesgo real de la compra, el cobro en dos pasos. Ese riesgo se resolvió en el Sprint 6, cuando el débito de la billetera pasó del cliente al Investment Service (US13-T01).
 
 ## 6.9. Gestión de riesgos y continuidad del proceso
 
-<!-- Gestión de riesgos de TI, mantenimiento, recursos y continuidad del proceso ante contingencias. -->
+El TSP incluye la evaluación de riesgos en cada lanzamiento y relanzamiento, porque un plan solo es creíble si el equipo sabe qué puede impedir cumplirlo. Esta sección presenta el ciclo de vida del riesgo que sigue el equipo, el mantenimiento del producto con los recursos disponibles y el plan para mantener el proceso activo ante una contingencia.
 
 ### 6.9.1. Inventario de activos y matriz de riesgos
 
-<!-- Activos de Vankoo, riesgo inherente y residual, controles y respuesta al riesgo con la matriz de probabilidad e impacto. -->
+El equipo sigue el ciclo de vida del riesgo de la práctica de gestión del riesgo de COBIT 2019 (APO12): inventariar los activos, identificar los riesgos que los afectan, evaluar su nivel inherente, aplicar controles, medir el riesgo residual y responder a lo que queda fuera del umbral (ISACA, 2018). El ciclo se repite en cada relanzamiento del sprint.
+
+![BPMN del ciclo de vida del riesgo en cada sprint](assets/cap6-team-software-process/bpmn/03-ciclo-de-vida-del-riesgo.png)
+
+**Inventario de activos.** Cada activo se valora del 1 al 5 en confidencialidad, integridad y disponibilidad, y su valoración es el promedio de las tres: alta por encima de 3,5, media entre 2,5 y 3,5 y baja por debajo.
+
+| Id | Activo | Ubicación | Custodio | Confidencialidad | Integridad | Disponibilidad | Valoración |
+|---|---|---|---|---|---|---|---|
+| A01 | Código fuente, manifiestos e infraestructura como código | Organización de GitHub del equipo | Administrador de requerimientos y soporte | 3 | 5 | 4 | Alta (4,0) |
+| A02 | Clúster de Kubernetes y sus discos de datos | Azure Kubernetes Service | Líder de equipo | 3 | 4 | 5 | Alta (4,0) |
+| A03 | Almacén de eventos del Finance Service | Axon Server en el clúster | Gestora de desarrollo | 4 | 5 | 5 | Alta (4,7) |
+| A04 | Datos personales de MYPES e inversionistas (DNI, RUC y cuenta CCI) | Base de datos del Profile Service | Gestor de calidad y proceso | 5 | 4 | 3 | Alta (4,0) |
+| A05 | Secretos de las integraciones externas | Secret de Kubernetes y archivo `.env` de cada integrante | Administrador de requerimientos y soporte | 5 | 4 | 3 | Alta (4,0) |
+| A06 | Padrón de SUNAT y evaluaciones de riesgo | Base de datos del Risk Service | Líder de equipo | 2 | 4 | 3 | Media (3,0) |
+
+**Matriz de riesgos.** El nivel de cada riesgo resulta de cruzar su probabilidad y su impacto, ambos del 1 al 5:
+
+| Probabilidad \ Impacto | 1 Muy bajo | 2 Bajo | 3 Medio | 4 Alto | 5 Muy alto |
+|---|---|---|---|---|---|
+| **5 Muy probable** | Medio | Alto | Alto | Alto | Alto |
+| **4 Probable** | Medio | Medio | Alto | Alto | Alto |
+| **3 Posible** | Medio | Medio | Medio | Alto | Alto |
+| **2 Poco probable** | Bajo | Medio | Medio | Medio | Alto |
+| **1 Raro** | Bajo | Bajo | Medio | Medio | Medio |
+
+El umbral del equipo admite los riesgos de nivel bajo y medio, que se aceptan y se vigilan en la reunión de seguimiento. Los de nivel alto exigen una respuesta y un responsable antes de seguir con el plan.
+
+**Registro de riesgos.** Varios de estos riesgos se materializaron durante el proyecto, y sus controles nacieron de esa experiencia.
+
+| Id | Riesgo | Activo | P × I | Inherente | Controles | Residual | Respuesta | Responsable |
+|---|---|---|---|---|---|---|---|---|
+| R01 | Agotar el crédito de la suscripción en la nube y perder el entorno desplegado | A02 | 4 × 4 | Alto | Infraestructura como código y scripts para recrear el entorno en otra suscripción, y pausa del clúster cuando no se usa | 2 × 3, Medio | Mitigar | Líder de equipo |
+| R02 | Perder los eventos de Finance al reiniciarse su almacén | A03 | 3 × 5 | Alto | Persistencia de todas las carpetas de Axon Server en disco y licencia de desarrollo por la plataforma de Axoniq | 1 × 5, Medio | Mitigar | Gestora de desarrollo |
+| R03 | Exponer datos personales reales en pruebas o capturas | A04 | 3 × 4 | Alto | Datos de demostración, anonimización de los perfiles de ensayo y capturas con los datos personales enmascarados | 2 × 4, Medio | Mitigar | Gestor de calidad y proceso |
+| R04 | Que el proveedor externo de verificación del DNI bloquee el servicio | A04 | 4 × 3 | Alto | Proveedor alternativo con API Perú y proveedor simulado para pruebas, intercambiables por configuración | 2 × 3, Medio | Mitigar | Gestor de calidad y proceso |
+| R05 | Que venza la clave del servicio de IA que evalúa noticias del pagador | A06 | 3 × 3 | Medio | Fecha de vencimiento registrada y rotación antes de esa fecha | 3 × 3, Medio | Aceptar y vigilar | Líder de equipo |
+| R06 | Que un servicio dependa del conocimiento de una sola persona | A01 | 3 × 4 | Alto | Dueños de código, revisión cruzada antes de fusionar y documentación de cada repositorio | 2 × 4, Medio | Mitigar | Gestor de planificación |
+| R07 | Interrupción de la plataforma de repositorios durante una entrega | A01 | 2 × 3 | Medio | Validación de los cambios desde su rama en el clúster mientras se restablece el servicio | 2 × 3, Medio | Aceptar y vigilar | Administrador de requerimientos y soporte |
+| R08 | Publicar imágenes con vulnerabilidades críticas | A02 | 3 × 4 | Alto | Escaneo de imágenes en el pipeline, actualización de dependencias y riesgos aceptados con fecha de revisión | 2 × 3, Medio | Mitigar | Gestor de calidad y proceso |
+| R09 | Saturar la memoria o la CPU de los nodos del clúster | A02 | 3 × 3 | Medio | Peticiones y límites por contenedor, autoescalado de una a tres réplicas y alerta de presión de memoria | 3 × 3, Medio | Aceptar y vigilar | Líder de equipo |
+
+R01, R02 y R04 se materializaron. El crédito de la primera suscripción se agotó y la plataforma se trasladó a otra con los mismos scripts. Axon Server perdió sus eventos al reiniciarse, como se describe en [6.6](#66-métricas-de-calidad-del-equipo). El primer proveedor del DNI bloqueó las direcciones de Azure y se reemplazó por API Perú. En los tres casos el control ya formaba parte del proceso cuando el riesgo volvió a presentarse, y ese es el resultado que busca el ciclo de vida del riesgo.
 
 ### 6.9.2. Mantenimiento y gestión de recursos
 
-<!-- Tipos de mantenimiento (correctivo, preventivo, adaptativo y perfectivo) y efecto de operar con menos recursos. -->
+La ISO/IEC/IEEE 14764 clasifica las solicitudes de mantenimiento en correctivo, preventivo, adaptativo, aditivo y perfectivo, y trata el mantenimiento de emergencia como un caso del correctivo (ISO/IEC/IEEE, 2022). Aunque Vankoo todavía no opera con usuarios reales, el equipo ya realizó mantenimiento de cada tipo sobre lo que estaba desplegado:
+
+| Tipo | Propósito | Caso en Vankoo |
+|---|---|---|
+| Correctivo de emergencia | Restablecer el servicio ante una falla | Axon Server perdió sus eventos al reiniciarse y se corrigió el mismo día llevando sus carpetas al disco persistente |
+| Correctivo | Corregir un defecto descubierto | El Risk Service contaba la lista de cobranza coactiva de SUNAT como una noticia negativa, y ahora la gravedad la decide el código y no el modelo de IA |
+| Preventivo | Evitar una falla antes de que ocurra | Se subió el límite de memoria de Grafana tras detectar reinicios por falta de memoria, y se actualizó Spring Boot para eliminar vulnerabilidades críticas de las imágenes |
+| Adaptativo | Ajustar el producto a un entorno que cambió | El traslado de Azure Container Apps a Azure Kubernetes Service y el cambio de proveedor del DNI cuando el anterior bloqueó las direcciones de Azure |
+| Aditivo | Añadir funciones nuevas a un sistema existente | Correo real con Azure Communication Services, notificaciones *push* con Firebase y la verificación KYC del inversionista en la aplicación móvil |
+| Perfectivo | Mejorar lo que ya funciona | Las reglas de evaluación de riesgo pasaron por tres versiones, y la MYPE Web mejoró la claridad del estado de cada factura |
+
+**Gestión de recursos.** El recurso más escaso del proyecto es el crédito de la nube, seguido por el tiempo de cada integrante. Por eso la plataforma está diseñada para degradarse sin caerse cuando falta un recurso:
+
+| Recurso que falta | Cómo sigue funcionando Vankoo |
+|---|---|
+| Crédito de la nube | El clúster se pausa en un solo nodo y conserva sus discos, y se vuelve a escalar antes de cada demostración |
+| Proveedor de verificación del DNI | El KYC del inversionista se aprueba de forma manual |
+| Servicio de correo | Los correos se capturan en Mailpit, un buzón de pruebas dentro del clúster |
+| Servicio de notificaciones *push* | Las notificaciones se registran en el log del Notification Service |
+| Un integrante del equipo | Su rol pasa a su suplente según el plan de continuidad de [6.9.3](#693-continuidad-del-proceso-ante-contingencias) |
+
+Cada alternativa se elige por configuración, sin cambiar el código, de modo que una falta de recursos no detiene el flujo central de la plataforma.
 
 ### 6.9.3. Continuidad del proceso ante contingencias
 
-<!-- Modelo TSP + PSP para mantener activo el proceso ante una contingencia como una pandemia. -->
+Una contingencia como una pandemia no cambia el producto, pero sí la forma de trabajar. El equipo adoptó como referencia el modelo de mejora de procesos de Haneef et al. (2024), diseñado para organizaciones de software durante la COVID-19, que combina el TSP y el PSP en tres fases que se repiten en cada iteración:
+
+| Fase | Qué se hace | Cómo se aplicaría en Vankoo |
+|---|---|---|
+| 1. Plan TSP del equipo | Se relanzan los objetivos, los riesgos, los roles y los hitos | El relanzamiento se hace por videollamada en Discord, como ya ocurre en cada Sprint Planning, y cada rol tiene un suplente |
+| 2. Evaluación PSP de cada integrante | Cada persona registra su tiempo, sus defectos y sus estimaciones | Cada integrante registra sus horas reales por fase en Jira y los defectos en cada pull request |
+| 3. Informe y mejora | El responsable de la mejora del proceso consolida los informes y propone cambios al plan siguiente | El gestor de calidad y proceso consolida los datos y el gestor de planificación ajusta el plan |
+
+Los suplentes forman una cadena en la que nadie cubre dos roles a la vez. El orden es Salim, Daniel, Paúl, Anjali y Diego: a cada integrante lo cubre el siguiente de la cadena, y a Diego lo cubre Salim. La respuesta se escala por niveles según la disponibilidad del equipo:
+
+| Nivel | Situación | Respuesta |
+|---|---|---|
+| Verde | Todos los integrantes disponibles | El proceso sigue igual: plan TSP, datos PSP y reunión semanal |
+| Ámbar | Un integrante no disponible | Su suplente asume el rol y el sprint se replanifica con la capacidad real |
+| Rojo | Dos o más integrantes no disponibles | Se congela el trabajo nuevo y se protege el flujo central de la plataforma: factura, subasta e inversión |
+
+Buena parte del plan ya está en marcha. Las reuniones del equipo son en línea, el despliegue no depende de la máquina de nadie y la infraestructura como código permite que cualquier integrante con acceso recree el entorno.
 
 ## 6.10. Pase a producción según la directiva de SANIPES
 
@@ -8427,15 +8682,42 @@ El equipo propone las siguientes metas para validarlas en el próximo relanzamie
 
 ## 6.11. Postmortem del proyecto
 
-<!-- Cierre del ciclo TSP: resultados del proyecto frente al plan y lecciones del equipo. -->
+El postmortem cierra el ciclo del TSP. Compara lo que el equipo planificó en el lanzamiento con lo que logró y deja por escrito lo que aprendió, para que el siguiente lanzamiento parta de datos y no de impresiones.
 
 ### 6.11.1. Resultados frente al plan
 
-<!-- Story points comprometidos y entregados por sprint, cumplimiento de los Sprint Goals y metas de calidad. -->
+| Aspecto | Plan del lanzamiento | Resultado al cierre |
+|---|---|---|
+| Duración | Seis sprints de dos semanas | Seis sprints, del 24 de agosto al 3 de diciembre de 2026 |
+| Alcance | MVP de 130 story points en 25 historias | 122 story points comprometidos en 23 historias. El retiro de fondos (US15) y la cuenta CCI (US20) quedan como siguientes pasos |
+| Velocidad | Sin datos históricos en el lanzamiento | Estable en 19 story points desde el Sprint 3, y 10 en el Sprint 6 por el despliegue final |
+| Arquitectura | Microservicios por bounded context comunicados por eventos | Nueve servicios del backend, una función serverless, la MYPE Web, la aplicación móvil y la landing page |
+| Despliegue | Servicios publicados en Azure | Plataforma completa en Azure Kubernetes Service con GitOps, HTTPS y monitoreo con SLOs |
+| Calidad | Pruebas automatizadas por servicio | Suites unitarias, de integración, de aceptación, de punta a punta, de rendimiento y de seguridad |
+| Proceso | Roles TSP y Scrum, y procesos definidos | Roles sostenidos durante los seis sprints, cinco relanzamientos documentados y procesos modelados en BPMN |
 
 ### 6.11.2. Lecciones aprendidas y futuro del TSP en Vankoo
 
-<!-- Qué funcionó como equipo, qué se cambiaría y cómo escalaría el proceso (TSPm, equipos distribuidos y tendencias). -->
+**Lo que funcionó.**
+
+- **Relanzar con datos.** Cada Sprint Planning retomó la review y la retrospectiva anteriores, y cada retrospectiva dejó un acuerdo que cambió el sprint siguiente ([6.4.1](#641-ciclo-tsp-sobre-los-sprints)).
+- **Roles con dueño.** Tener un responsable explícito de la planificación, la calidad, el desarrollo y el soporte evitó que tareas como las actas, las métricas o la gestión de la configuración quedaran sin hacer.
+- **Comprometer lo que cabe.** En el Sprint 6 el equipo redujo su compromiso en lugar de aceptar un Sprint Goal que no podría cumplir.
+- **Procesos repetibles.** La infraestructura como código y GitOps permitieron trasladar la plataforma completa a otra suscripción con los mismos scripts.
+
+**Lo que el equipo cambiaría.**
+
+- **Medir el tiempo por fase desde el primer sprint.** Sin ese dato no se pudo volver a calcular el yield ni el PQI con valores reales ([6.7](#67-gestión-de-la-calidad-tsp)).
+- **Revisar antes de fusionar desde el inicio.** Las revisiones detuvieron solo un tercio de los defectos del primer ciclo, y la práctica se consolidó tarde.
+- **Probar el reinicio de los almacenes con estado.** El único defecto que llegó al entorno desplegado fue la pérdida de eventos de Axon Server tras un reinicio.
+
+**El futuro del TSP en Vankoo.** El TSP es más eficaz en equipos de 3 a 12 personas, y el de Vankoo tiene cinco. Si el proyecto continúa, el siguiente lanzamiento debe volver a responder las cinco preguntas con las que empieza un equipo (qué se espera, cuáles son los objetivos, cómo se organiza, qué sabe hacer y cuáles son sus reglas), porque el objetivo pasa de construir el MVP a operarlo. Ese cambio trae tres decisiones:
+
+| Línea | Qué significa para Vankoo |
+|---|---|
+| TSP para mantenimiento | Un rol fijo de mantenimiento, con registro de defectos y revisión obligatoria, que atienda las solicitudes clasificadas según la ISO/IEC/IEEE 14764 |
+| Equipos distribuidos | Mantener la coordinación en línea con GitHub, Jira y Figma, y un repositorio por servicio para que cada parte avance sin bloquear a las demás |
+| Escalar con TSPm | Si el equipo crece, un subequipo por contexto (facturas, subastas, dinero y riesgo) con un líder que coordine entre ellos, como propone el TSP múltiple para equipos de hasta 150 personas |
 
 <hr class="page-break">
 
@@ -8482,9 +8764,15 @@ El equipo propone las siguientes metas para validarlas en el próximo relanzamie
 <p class="ref">Congreso de la República del Perú. (2011). <em>Ley N.° 29733, Ley de Protección de Datos Personales</em>.</p>
 <p class="ref">Contadores y Empresas. (2025). <em>Operaciones de factoring crecieron 14% en 2024</em>. <a href="https://www.contadoresyempresas.com.pe/operaciones-de-factoring-crecieron-14-en-2024/">https://www.contadoresyempresas.com.pe/operaciones-de-factoring-crecieron-14-en-2024/</a></p>
 <p class="ref">Guerar, M., Merlo, A., Migliardi, M., Palmieri, F., &amp; Verderame, L. (2020). A fraud-resilient blockchain-based solution for invoice financing. <em>IEEE Transactions on Engineering Management, 67</em>(4), 1086–1098. <a href="https://doi.org/10.1109/TEM.2020.2971865">https://doi.org/10.1109/TEM.2020.2971865</a></p>
+<p class="ref">Haneef, H., Abbas, A., &amp; Khan, S. U. (2024). A process improvement model for software organizations during COVID-19 pandemic. En K. Kambhampaty, G. Hu, &amp; I. Roy (Eds.), Proceedings of CAINE 2023 (EPiC Series in Computing, Vol. 97, pp. 20–29). EasyChair. <a href="https://doi.org/10.29007/36v6">https://doi.org/10.29007/36v6</a></p>
 <p class="ref">Humphrey, W. S. (2000). <em>The Team Software Process (TSP)</em> (Technical Report CMU/SEI-2000-TR-022). Software Engineering Institute, Carnegie Mellon University.</p>
 <p class="ref">INACAL. (2022). <em>NTP-ISO/IEC 27001:2022. Seguridad de la información, ciberseguridad y protección de la privacidad. Sistemas de gestión de seguridad de la información. Requisitos</em> (3.ª ed.). Instituto Nacional de Calidad.</p>
 <p class="ref">Innova Funding. (2022). <em>Ley de pago de facturas para MYPE a 30 días en Perú</em>. <a href="https://innova-funding.com/claves-del-pago-de-facturas-mype-a-treinta-dias/">https://innova-funding.com/claves-del-pago-de-facturas-mype-a-treinta-dias/</a></p>
+<p class="ref">ISACA. (2018). COBIT 2019 framework: Governance and management objectives. ISACA.</p>
+<p class="ref">ISO/IEC. (2003). Information technology. Process assessment. Part 2: Performing an assessment (ISO/IEC 15504-2:2003). International Organization for Standardization e International Electrotechnical Commission.</p>
+<p class="ref">ISO/IEC. (2025). Systems and software engineering. Life cycle profiles for very small entities (VSEs). Part 5-1-2: Software engineering guidelines for the generic Basic profile (ISO/IEC 29110-5-1-2:2025). International Organization for Standardization e International Electrotechnical Commission.</p>
+<p class="ref">ISO/IEC/IEEE. (2017). Systems and software engineering. Measurement process (ISO/IEC/IEEE 15939:2017). International Organization for Standardization, International Electrotechnical Commission e Institute of Electrical and Electronics Engineers.</p>
+<p class="ref">ISO/IEC/IEEE. (2022). Software engineering. Software life cycle processes. Maintenance (ISO/IEC/IEEE 14764:2022, 3.ª ed.). International Organization for Standardization, International Electrotechnical Commission e Institute of Electrical and Electronics Engineers.</p>
 <p class="ref">ISO/IEC/IEEE. (2026). <em>Systems and software engineering. Software life cycle processes</em> (ISO/IEC/IEEE 12207:2026, 2.ª ed.). International Organization for Standardization, International Electrotechnical Commission e Institute of Electrical and Electronics Engineers.</p>
 <p class="ref">LP. (2021). <em>Ley 31362, MYPE podrán cobrar facturas en un plazo máximo de 30 días</em>. <a href="https://lpderecho.pe/ley-31362-pago-facturas-mype-treinta-dias/">https://lpderecho.pe/ley-31362-pago-facturas-mype-treinta-dias/</a></p>
 <p class="ref">PRODUCE. (2025). <em>Estado de la inclusión financiera - MYPE</em>. <a href="https://www.producempresarial.pe/wp-content/uploads/2025/03/268-Reporte-de-Factoring-DIC-2024.pdf">https://www.producempresarial.pe/wp-content/uploads/2025/03/268-Reporte-de-Factoring-DIC-2024.pdf</a></p>
