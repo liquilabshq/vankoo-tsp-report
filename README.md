@@ -6740,9 +6740,242 @@ A continuación, se presenta el registro de las reuniones sostenidas por el equi
 
 <!-- Cuadro del Sprint Planning según el enunciado, con el resumen de la review y la retrospectiva del Sprint 5. -->
 
+El Sprint Planning 6 define el alcance de la sexta y última iteración de Vankoo, del 20/11/2026 al 03/12/2026. Desde el Sprint 5 el inversionista filtra el marketplace y compra fracciones con reglas claras, pero todavía no ve cuánto tiene invertido ni cuánto espera ganar, y ni él ni la MYPE pueden sacar su dinero de la plataforma. Este sprint completa el MVP con las cuatro historias que quedaban: el portafolio del inversionista, el historial de transacciones, la cuenta CCI y el retiro de fondos. Para que el historial refleje cada operación, los débitos y abonos de la billetera pasan a registrarse en los servicios y no en las aplicaciones. En paralelo, y según lo acordado en la retrospectiva del Sprint 5, el despliegue final se lleva a Azure Kubernetes Service con GitOps, observabilidad y pruebas de rendimiento y seguridad.
+
+| Sprint # | Sprint 6 |
+|---|---|
+| **Sprint Planning Background** | |
+| Date | 20 de noviembre de 2026 |
+| Time | 3:00 p. m. |
+| Location | Llamada grupal en la plataforma Discord |
+| Prepared By | Salim Ramirez |
+| Attendees (to planning meeting) | Paúl Sulca<br>Daniel Crispin<br>Diego Vilca<br>Anjali Amaro |
+| Sprint 5 Review Summary | Se presentaron los filtros del marketplace por calificación de riesgo, plazo, moneda, rendimiento esperado e impacto positivo en el Investment Service y en la aplicación móvil (US08 y US11), y las reglas de la compra de fracciones: el ticket mínimo, el saldo pendiente de la subasta y la reversión del débito de la billetera cuando la participación se rechaza (US09). La corrección manual de datos de la MYPE quedó cubierta por pruebas de aceptación (US05) y la MYPE Web mostró el panel de evaluación de riesgo con la calificación, el puntaje y sus factores. La suite del Risk Service registró 330 casos aprobados, sin fallos. En el despliegue, IAM, Invoicing y Profile se conectaron a Azure Event Hubs, y los pipelines incorporaron Gitleaks, Trivy, un umbral de cobertura del 80 % en IAM y la validación de Terraform. |
+| Sprint 5 Retrospective Summary | Llevar la mensajería a Event Hubs permitió demostrar en Azure la comunicación entre servicios que antes solo funcionaba en el entorno local, y los controles de la integración continua detectaron vulnerabilidades críticas antes de la entrega. Como punto de mejora, la entrega continua del API Gateway y los manifiestos de Kubernetes quedaron como pull requests en revisión, verificados solo en un clúster local con kind; el equipo no contaba con métricas, registros ni trazas centralizados para diagnosticar fallas en la nube; las integraciones con Stripe, Amazon S3 y el OCR de Azure no tenían pruebas que no dependieran del proveedor real; y la demostración de la MYPE Web se ejecutó con datos simulados del frontend. Por ello, el equipo acordó desplegar en Azure Kubernetes Service con Argo CD, incorporar observabilidad con SLOs y alertas, probar las integraciones externas contra servidores simulados y verificar las aplicaciones con pruebas de punta a punta sobre el backend real. |
+| **Sprint Goal & User Stories** | |
+| Sprint 6 Goal | Completar el MVP de Vankoo: que el inversionista consulte su portafolio con su capital invertido y su rendimiento esperado, que el inversionista y la MYPE consulten el historial de sus transacciones, registren su cuenta CCI y retiren sus fondos a ella; y desplegar la plataforma en Azure Kubernetes Service con GitOps, observabilidad y pruebas de rendimiento y seguridad. |
+| User Stories | US12, US13, US15 y US20 |
+| Sprint 6 Velocity | 18 story points planificados, en línea con los 19 de los Sprints 3 a 5; con ellos se completan los 130 story points del MVP. |
+| Sum of Story Points | 18 |
+
 #### 5.2.6.2. Sprint Backlog 6
 
 <!-- Introducción, captura y enlace del tablero, y tabla de user stories con sus work-items. -->
+
+El Sprint Backlog 6 descompone las historias `US12`, `US13`, `US15` y `US20`. El objetivo es que el inversionista vea en la aplicación móvil cuánto tiene invertido, cuánto espera ganar y el estado de cada participación; que cada movimiento de dinero quede registrado en el Finance Service, desde el débito de una inversión hasta el abono del adelanto a la MYPE, para que ambos consulten su historial; y que la MYPE y el inversionista registren una cuenta CCI válida y retiren a ella su saldo disponible. Las tareas `GEN-12` a `GEN-22` llevan el despliegue final a Azure Kubernetes Service y lo completan con observabilidad, seguridad del clúster, pruebas de rendimiento, seguridad, integración y de punta a punta, notificaciones *push* y la verificación del DNI del inversionista, y `US07-T05` completa una pieza pendiente del Sprint 3. La consulta de las historias del sprint en Jira se presenta a continuación.
+
+<!-- Pendiente: captura de la consulta de Jira en assets/cap5-product-implementation/sprint-6/sprint-backlog/sprint-backlog.png -->
+
+Enlace de la consulta: [*Ver en Jira*](https://liquilabs.atlassian.net/issues/?jql=project%20%3D%20VANKOO%20AND%20key%20in%20(VANKOO-22%2C%20VANKOO-24%2C%20VANKOO-26%2C%20VANKOO-31)%20ORDER%20BY%20key%20ASC)
+
+<div style="font-size:80%; overflow-x:auto;">
+  <table border="1" cellspacing="0" cellpadding="5">
+    <thead>
+      <tr>
+        <th colspan="2">Sprint #</th>
+        <th colspan="4">Sprint 6</th>
+      </tr>
+      <tr>
+        <th colspan="2">User Story</th>
+        <th colspan="4">Work-Item / Task</th>
+      </tr>
+      <tr>
+        <th>Id</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Estimation (Hours)</th>
+        <th>Assigned To</th>
+        <th>Status (To-do / In-Process / To-Review / Done)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>GEN-12</td>
+        <td>Despliegue en Azure Kubernetes Service</td>
+        <td>Aprovisionar con Terraform el clúster de Azure Kubernetes Service y desplegar en él los microservicios con los manifiestos de Kustomize, publicados por HTTPS en un nombre DNS de Azure con cert-manager y Let's Encrypt, y sincronizar el namespace desde Git con Argo CD, con un simulacro de reversión documentado.</td>
+        <td>8</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-13</td>
+        <td>Integraciones externas en Azure Kubernetes Service</td>
+        <td>Enviar desde el clúster los correos por Azure Communication Services, incluido el de recuperación de contraseña del IAM Service, las notificaciones <em>push</em> por Firebase, recibir el <em>webhook</em> de Stripe y verificar el DNI con la función serverless.</td>
+        <td>6</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-14</td>
+        <td>Métricas y objetivos de nivel de servicio</td>
+        <td>Exponer en el API Gateway métricas de Prometheus con histogramas de latencia y definir los SLOs, las alertas, el tablero de Grafana y el <em>runbook</em> de Vankoo en el clúster.</td>
+        <td>4</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-15</td>
+        <td>Registros y trazas centralizados</td>
+        <td>Centralizar los registros de cada pod en Loki con Alloy y trazar los servicios con Tempo y el OpenTelemetry Operator, con SLOs por recorrido, alertas de <em>burn rate</em> multiventana y de registros, tableros enlazados en Grafana con inicio de sesión y el proceso de incidentes en el <em>runbook</em>.</td>
+        <td>10</td>
+        <td>Anjali Amaro</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-16</td>
+        <td>Seguridad de las cargas de trabajo en Kubernetes</td>
+        <td>Ejecutar cada microservicio con su propia cuenta de servicio y sin token de la API de Kubernetes, y definir los roles de lectura y de operación del namespace <code>vankoo</code>.</td>
+        <td>4</td>
+        <td>Diego Vilca</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-17</td>
+        <td>Pruebas de rendimiento y de seguridad</td>
+        <td>Agregar pruebas de rendimiento con k6 y un escaneo base de OWASP ZAP, y bloquear en la integración continua solo las vulnerabilidades críticas con corrección disponible en las imágenes.</td>
+        <td>4</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-18</td>
+        <td>Pruebas de integración con servicios de terceros</td>
+        <td>Probar la integración con Stripe en el Finance Service, con una API simulada y <em>webhooks</em> firmados, y la de Amazon S3 y el OCR de Azure en Invoicing y Profile, contra servidores simulados locales.</td>
+        <td>6</td>
+        <td>Diego Vilca</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-19</td>
+        <td>Pruebas de punta a punta de la MYPE Web</td>
+        <td>Agregar pruebas de punta a punta con Playwright y de accesibilidad con axe a la MYPE Web, y construir su imagen de producción servida por nginx.</td>
+        <td>4</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-20</td>
+        <td>Notificaciones <em>push</em> en la aplicación móvil</td>
+        <td>Registrar el dispositivo del inversionista en Firebase Cloud Messaging y mostrar sus notificaciones, y responder los errores de dispositivos del Notification Service con el contrato <code>problem+json</code> del equipo.</td>
+        <td>5</td>
+        <td>Diego Vilca</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-21</td>
+        <td>Verificación del DNI con API Perú</td>
+        <td>Agregar a la función de verificación del DNI la fuente de API Perú y habilitarla en su despliegue con Terraform.</td>
+        <td>3</td>
+        <td>Diego Vilca</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>GEN-22</td>
+        <td>Verificación KYC del inversionista</td>
+        <td>Agregar a la aplicación móvil el registro de los datos KYC del inversionista, sobre las rutas <code>/investors/me</code> del Profile Service publicadas en el API Gateway.</td>
+        <td>4</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US12-T01</td>
+        <td>Gestión gráfica del portafolio</td>
+        <td>Incluir en la consulta de subastas del inversionista del Investment Service sus propias participaciones, con el monto invertido, el rendimiento esperado y el estado de cada una.</td>
+        <td>3</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US12-T02</td>
+        <td>Gestión gráfica del portafolio</td>
+        <td>Mostrar en el inicio de la aplicación móvil el resumen del portafolio, con el capital invertido, el rendimiento esperado y su gráfico, y la lista «Mis inversiones», con un estado vacío que no presente ganancias inexistentes.</td>
+        <td>5</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US13-T01</td>
+        <td>Historial inmutable de transacciones</td>
+        <td>Debitar la billetera del inversionista desde el Investment Service al registrar su participación, en lugar de hacerlo desde la aplicación móvil, e indicar en el evento <code>PartitionAdded</code> quién compró y en qué moneda.</td>
+        <td>4</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US13-T02</td>
+        <td>Historial inmutable de transacciones</td>
+        <td>Abonar en el Finance Service el adelanto a la billetera de la MYPE cuando su subasta se fondea por completo, registrado como un movimiento más de su historial.</td>
+        <td>4</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US13-T03</td>
+        <td>Historial inmutable de transacciones</td>
+        <td>Mostrar en la MYPE Web la billetera de la MYPE, con el saldo disponible, el adelanto en camino y sus movimientos paginados, y un panel de inicio con sus cifras y las facturas que requieren acción.</td>
+        <td>4</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US07-T05</td>
+        <td>Seguimiento del fondeo</td>
+        <td>Marcar la factura como fondeada en el Invoicing Service cuando su subasta se fondea por completo y mostrar el estado «Fondeada» en la MYPE Web.</td>
+        <td>3</td>
+        <td>Salim Ramirez</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US20-T01</td>
+        <td>Configuración de cuenta CCI</td>
+        <td>Registrar en el Profile Service la cuenta CCI de la MYPE y del inversionista, validando que tenga 20 dígitos y una entidad bancaria válida, almacenarla protegida y conservar la cuenta anterior cuando el valor es inválido.</td>
+        <td>5</td>
+        <td>Daniel Crispin</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US20-T02</td>
+        <td>Configuración de cuenta CCI</td>
+        <td>Agregar a la MYPE Web el registro de la cuenta CCI, con la validación del formato y el motivo del rechazo.</td>
+        <td>3</td>
+        <td>Daniel Crispin</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US20-T03</td>
+        <td>Configuración de cuenta CCI</td>
+        <td>Agregar al perfil de la aplicación móvil el registro de la cuenta CCI del inversionista.</td>
+        <td>3</td>
+        <td>Paúl Sulca</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US15-T01</td>
+        <td>Retiro a cuenta bancaria</td>
+        <td>Registrar en el Finance Service el retiro a la cuenta CCI: debitar el saldo disponible y dejar la transferencia en estado <code>En proceso</code>, o rechazarlo sin cambiar el saldo cuando el monto lo supera o la cuenta no está verificada.</td>
+        <td>6</td>
+        <td>Paúl Sulca</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US15-T02</td>
+        <td>Retiro a cuenta bancaria</td>
+        <td>Agregar a la billetera de la MYPE Web la opción «Retirar» con el monto disponible y la cuenta CCI de destino.</td>
+        <td>3</td>
+        <td>Daniel Crispin</td>
+        <td>To-do</td>
+      </tr>
+      <tr>
+        <td>US15-T03</td>
+        <td>Retiro a cuenta bancaria</td>
+        <td>Agregar a la billetera de la aplicación móvil el retiro de fondos del inversionista y mostrar el motivo cuando se rechaza.</td>
+        <td>4</td>
+        <td>Paúl Sulca</td>
+        <td>To-do</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 #### 5.2.6.3. Development Evidence for Sprint Review
 
