@@ -6734,13 +6734,13 @@ A continuación, se presenta el registro de las reuniones sostenidas por el equi
 
 ### 5.2.6. Sprint 6
 
-<!-- Introducción breve del Sprint 6, último del proyecto: cierre del MVP (US12, US13, US15 y US20) y despliegue final en Azure Kubernetes Service. -->
+<!-- Introducción breve del Sprint 6, último del proyecto: portafolio e historial de transacciones (US12 y US13) y despliegue final en Azure Kubernetes Service. -->
 
 #### 5.2.6.1. Sprint Planning 6
 
 <!-- Cuadro del Sprint Planning según el enunciado, con el resumen de la review y la retrospectiva del Sprint 5. -->
 
-El Sprint Planning 6 define el alcance de la sexta y última iteración de Vankoo, del 20/11/2026 al 03/12/2026. Desde el Sprint 5 el inversionista filtra el marketplace y compra fracciones con reglas claras, pero todavía no ve cuánto tiene invertido ni cuánto espera ganar, y ni él ni la MYPE pueden sacar su dinero de la plataforma. Este sprint completa el MVP con las cuatro historias que quedaban: el portafolio del inversionista, el historial de transacciones, la cuenta CCI y el retiro de fondos. Para que el historial refleje cada operación, los débitos y abonos de la billetera pasan a registrarse en los servicios y no en las aplicaciones. En paralelo, y según lo acordado en la retrospectiva del Sprint 5, el despliegue final se lleva a Azure Kubernetes Service con GitOps, observabilidad y pruebas de rendimiento y seguridad.
+El Sprint Planning 6 define el alcance de la sexta y última iteración de Vankoo, del 20/11/2026 al 03/12/2026. Desde el Sprint 5 el inversionista filtra el marketplace y compra fracciones con reglas claras, pero todavía no ve cuánto tiene invertido ni cuánto espera ganar, y el dinero que se mueve en una inversión no queda registrado en el historial de las billeteras. Este sprint prioriza el portafolio del inversionista y el historial de transacciones. Para que el historial refleje cada operación, los débitos y abonos de la billetera pasan a registrarse en los servicios y no en las aplicaciones. En paralelo, y según lo acordado en la retrospectiva del Sprint 5, el despliegue final se lleva a Azure Kubernetes Service con GitOps, observabilidad y pruebas de rendimiento y seguridad. Ese trabajo ocupa buena parte de la capacidad del equipo, por lo que el sprint compromete menos story points que los anteriores.
 
 | Sprint # | Sprint 6 |
 |---|---|
@@ -6753,20 +6753,21 @@ El Sprint Planning 6 define el alcance de la sexta y última iteración de Vanko
 | Sprint 5 Review Summary | Se presentaron los filtros del marketplace por calificación de riesgo, plazo, moneda, rendimiento esperado e impacto positivo en el Investment Service y en la aplicación móvil (US08 y US11), y las reglas de la compra de fracciones: el ticket mínimo, el saldo pendiente de la subasta y la reversión del débito de la billetera cuando la participación se rechaza (US09). La corrección manual de datos de la MYPE quedó cubierta por pruebas de aceptación (US05) y la MYPE Web mostró el panel de evaluación de riesgo con la calificación, el puntaje y sus factores. La suite del Risk Service registró 330 casos aprobados, sin fallos. En el despliegue, IAM, Invoicing y Profile se conectaron a Azure Event Hubs, y los pipelines incorporaron Gitleaks, Trivy, un umbral de cobertura del 80 % en IAM y la validación de Terraform. |
 | Sprint 5 Retrospective Summary | Llevar la mensajería a Event Hubs permitió demostrar en Azure la comunicación entre servicios que antes solo funcionaba en el entorno local, y los controles de la integración continua detectaron vulnerabilidades críticas antes de la entrega. Como punto de mejora, la entrega continua del API Gateway y los manifiestos de Kubernetes quedaron como pull requests en revisión, verificados solo en un clúster local con kind; el equipo no contaba con métricas, registros ni trazas centralizados para diagnosticar fallas en la nube; las integraciones con Stripe, Amazon S3 y el OCR de Azure no tenían pruebas que no dependieran del proveedor real; y la demostración de la MYPE Web se ejecutó con datos simulados del frontend. Por ello, el equipo acordó desplegar en Azure Kubernetes Service con Argo CD, incorporar observabilidad con SLOs y alertas, probar las integraciones externas contra servidores simulados y verificar las aplicaciones con pruebas de punta a punta sobre el backend real. |
 | **Sprint Goal & User Stories** | |
-| Sprint 6 Goal | Completar el MVP de Vankoo: que el inversionista consulte su portafolio con su capital invertido y su rendimiento esperado, que el inversionista y la MYPE consulten el historial de sus transacciones, registren su cuenta CCI y retiren sus fondos a ella; y desplegar la plataforma en Azure Kubernetes Service con GitOps, observabilidad y pruebas de rendimiento y seguridad. |
-| User Stories | US12, US13, US15 y US20 |
-| Sprint 6 Velocity | 18 story points planificados, en línea con los 19 de los Sprints 3 a 5; con ellos se completan los 130 story points del MVP. |
-| Sum of Story Points | 18 |
+| Sprint 6 Goal | Que el inversionista consulte su portafolio con su capital invertido y su rendimiento esperado, que el inversionista y la MYPE consulten el historial de sus transacciones con cada movimiento registrado en el Finance Service, y desplegar la plataforma en Azure Kubernetes Service con GitOps, observabilidad y pruebas de rendimiento y seguridad. |
+| User Stories | US12 y US13 |
+| Sprint 6 Velocity | 10 story points planificados, por debajo de los 19 de los Sprints 3 a 5, porque las tareas del despliegue final en Azure Kubernetes Service y de sus pruebas (`GEN-12` a `GEN-22`) suman 58 horas del sprint. |
+| Sum of Story Points | 10 |
 
 #### 5.2.6.2. Sprint Backlog 6
 
 <!-- Introducción, captura y enlace del tablero, y tabla de user stories con sus work-items. -->
 
-El Sprint Backlog 6 descompone las historias `US12`, `US13`, `US15` y `US20`. El objetivo es que el inversionista vea en la aplicación móvil cuánto tiene invertido, cuánto espera ganar y el estado de cada participación; que cada movimiento de dinero quede registrado en el Finance Service, desde el débito de una inversión hasta el abono del adelanto a la MYPE, para que ambos consulten su historial; y que la MYPE y el inversionista registren una cuenta CCI válida y retiren a ella su saldo disponible. Las tareas `GEN-12` a `GEN-22` llevan el despliegue final a Azure Kubernetes Service y lo completan con observabilidad, seguridad del clúster, pruebas de rendimiento, seguridad, integración y de punta a punta, notificaciones *push* y la verificación del DNI del inversionista, y `US07-T05` completa una pieza pendiente del Sprint 3. La consulta de las historias del sprint en Jira se presenta a continuación.
+El Sprint Backlog 6 descompone las historias `US12` y `US13`. El objetivo es que el inversionista vea en la aplicación móvil cuánto tiene invertido, cuánto espera ganar y el estado de cada participación, y que cada movimiento de dinero quede registrado en el Finance Service, desde el débito de una inversión hasta el abono del adelanto a la MYPE, para que ambos consulten su historial. Las tareas `GEN-12` a `GEN-22` llevan el despliegue final a Azure Kubernetes Service y lo completan con observabilidad, seguridad del clúster, pruebas de rendimiento, seguridad, integración y de punta a punta, notificaciones *push* y la verificación del DNI del inversionista, y `US07-T05` completa una pieza pendiente del Sprint 3. La consulta de las historias del sprint en Jira se presenta a continuación.
 
+<!-- PENDIENTE: rehacer la captura con la consulta de Jira de solo US12 y US13 (project = VANKOO AND key in (VANKOO-22, VANKOO-31) ORDER BY key ASC), después de sacar US15 y US20 del Sprint 6 en Jira. Guardarla en la misma ruta. -->
 ![Sprint Backlog 6](assets/cap5-product-implementation/sprint-6/sprint-backlog/sprint-backlog.png)
 
-Enlace de la consulta: [*Ver en Jira*](https://liquilabs.atlassian.net/issues/?jql=project%20%3D%20VANKOO%20AND%20key%20in%20(VANKOO-22%2C%20VANKOO-24%2C%20VANKOO-26%2C%20VANKOO-31)%20ORDER%20BY%20key%20ASC)
+Enlace de la consulta: [*Ver en Jira*](https://liquilabs.atlassian.net/issues/?jql=project%20%3D%20VANKOO%20AND%20key%20in%20(VANKOO-22%2C%20VANKOO-31)%20ORDER%20BY%20key%20ASC)
 
 <div style="font-size:80%; overflow-x:auto;">
   <table border="1" cellspacing="0" cellpadding="5">
@@ -6923,54 +6924,6 @@ Enlace de la consulta: [*Ver en Jira*](https://liquilabs.atlassian.net/issues/?j
         <td>Marcar la factura como fondeada en el Invoicing Service cuando su subasta se fondea por completo y mostrar el estado «Fondeada» en la MYPE Web.</td>
         <td>3</td>
         <td>Salim Ramirez</td>
-        <td>To-do</td>
-      </tr>
-      <tr>
-        <td>US20-T01</td>
-        <td>Configuración de cuenta CCI</td>
-        <td>Registrar en el Profile Service la cuenta CCI de la MYPE y del inversionista, validando que tenga 20 dígitos y una entidad bancaria válida, almacenarla protegida y conservar la cuenta anterior cuando el valor es inválido.</td>
-        <td>5</td>
-        <td>Daniel Crispin</td>
-        <td>To-do</td>
-      </tr>
-      <tr>
-        <td>US20-T02</td>
-        <td>Configuración de cuenta CCI</td>
-        <td>Agregar a la MYPE Web el registro de la cuenta CCI, con la validación del formato y el motivo del rechazo.</td>
-        <td>3</td>
-        <td>Daniel Crispin</td>
-        <td>To-do</td>
-      </tr>
-      <tr>
-        <td>US20-T03</td>
-        <td>Configuración de cuenta CCI</td>
-        <td>Agregar al perfil de la aplicación móvil el registro de la cuenta CCI del inversionista.</td>
-        <td>3</td>
-        <td>Paúl Sulca</td>
-        <td>To-do</td>
-      </tr>
-      <tr>
-        <td>US15-T01</td>
-        <td>Retiro a cuenta bancaria</td>
-        <td>Registrar en el Finance Service el retiro a la cuenta CCI: debitar el saldo disponible y dejar la transferencia en estado <code>En proceso</code>, o rechazarlo sin cambiar el saldo cuando el monto lo supera o la cuenta no está verificada.</td>
-        <td>6</td>
-        <td>Paúl Sulca</td>
-        <td>To-do</td>
-      </tr>
-      <tr>
-        <td>US15-T02</td>
-        <td>Retiro a cuenta bancaria</td>
-        <td>Agregar a la billetera de la MYPE Web la opción «Retirar» con el monto disponible y la cuenta CCI de destino.</td>
-        <td>3</td>
-        <td>Daniel Crispin</td>
-        <td>To-do</td>
-      </tr>
-      <tr>
-        <td>US15-T03</td>
-        <td>Retiro a cuenta bancaria</td>
-        <td>Agregar a la billetera de la aplicación móvil el retiro de fondos del inversionista y mostrar el motivo cuando se rechaza.</td>
-        <td>4</td>
-        <td>Paúl Sulca</td>
         <td>To-do</td>
       </tr>
     </tbody>
