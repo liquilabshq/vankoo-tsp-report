@@ -5094,10 +5094,6 @@ El gateway responde en su URL pública y su documentación interactiva agrupa co
 
 Documentación desplegada (Scalar): [https://vankoo-api-gateway.whiteriver-9e28ba39.centralus.azurecontainerapps.io/scalar](https://vankoo-api-gateway.whiteriver-9e28ba39.centralus.azurecontainerapps.io/scalar)
 
-<!-- PENDIENTE (Salim): el despliegue manual del API Gateway desde el portal, como procedimiento equivalente al de Terraform, va aquí. -->
-
-<!-- PENDIENTE (equipo): Profile Service e Investment Service se agregan aquí, siguiendo los pasos de terraform/README.md («Añadir un servicio»). -->
-
 Para este sprint, el despliegue en Azure aún no incluye el broker de eventos (Kafka), el Event Store de Finance (Axon Server) ni la base de datos Oracle de Investment, por lo que los microservicios desplegados no publican ni consumen eventos en la nube. Mientras tanto, la sonda de *readiness* de Invoicing comprueba solo que el proceso responde, porque su chequeo de Kafka espera hasta 60 segundos cuando no hay broker. Tampoco hay todavía un proveedor de correo, de modo que la recuperación de contraseña responde correctamente pero no envía el enlace. Estos aspectos, junto con el despliegue de Finance, Investment y Profile, quedan para el siguiente sprint.
 
 #### 5.2.3.8. Team Collaboration Insights during Sprint
@@ -6770,7 +6766,7 @@ El Sprint Planning 6 define el alcance de la sexta y última iteración de Vanko
 
 El Sprint Backlog 6 descompone las historias `US12` y `US13`. El objetivo es que el inversionista vea en la aplicación móvil cuánto tiene invertido, cuánto espera ganar y el estado de cada participación, y que cada movimiento de dinero quede registrado en el Finance Service, desde el débito de una inversión hasta el abono del adelanto a la MYPE, para que ambos consulten su historial. Las tareas `GEN-12` a `GEN-22` llevan el despliegue final a Azure Kubernetes Service y lo completan con observabilidad, seguridad del clúster, pruebas de rendimiento, seguridad, integración y de punta a punta, notificaciones *push* y la verificación del DNI del inversionista, y `US07-T05` completa una pieza pendiente del Sprint 3. La consulta de las historias del sprint en Jira se presenta a continuación.
 
-<!-- PENDIENTE: rehacer la captura con la consulta de Jira de solo US12 y US13 (project = VANKOO AND key in (VANKOO-22, VANKOO-31) ORDER BY key ASC), después de sacar US15 y US20 del Sprint 6 en Jira. Guardarla en la misma ruta. -->
+
 ![Sprint Backlog 6](assets/cap5-product-implementation/sprint-6/sprint-backlog/sprint-backlog.png)
 
 Enlace de la consulta: [*Ver en Jira*](https://liquilabs.atlassian.net/issues/?jql=project%20%3D%20VANKOO%20AND%20key%20in%20(VANKOO-22%2C%20VANKOO-31)%20ORDER%20BY%20key%20ASC)
@@ -8670,19 +8666,123 @@ Buena parte del plan ya está en marcha. Las reuniones del equipo son en línea,
 
 ## 6.10. Pase a producción según la directiva de SANIPES
 
-<!-- Formatos de la directiva DIR-005-2024-SANIPES-OTI (NTP-ISO/IEC 12207:2016) aplicados al release final de Vankoo. -->
+La directiva de gestión del ciclo de vida del software de SANIPES aplica la NTP-ISO/IEC 12207:2016 en una entidad pública peruana y la concreta en diecinueve formatos, desde el requerimiento inicial hasta el cierre (SANIPES, 2024). Su pase a producción exige tres conformidades independientes: la funcional, la de las pruebas de calidad y la del análisis de vulnerabilidades. Vankoo adoptó esa regla en el proceso de integración y pase a producción de [6.4.3](#643-proceso-de-integración-y-pase-a-producción), y esta sección aplica los formatos de la directiva al release final del proyecto, al cierre del Sprint 6. Del formato se toma el contenido y no las firmas: en un equipo Scrum la conformidad queda registrada en el acta de la reunión y en este informe.
 
 ### 6.10.1. Plan e informe de pruebas del release
 
-<!-- Anexos 12 y 13: plan de pruebas y defectos por severidad (crítico, alto, medio y leve). -->
+**Plan de pruebas (Anexo 12).** El plan fija el cronograma, los responsables, los recursos y los casos de prueba del release. Los responsables corresponden a los roles del proceso de [6.4.2](#642-proceso-de-plan-de-pruebas-del-sprint).
+
+| Actividad | Responsable | Inicio | Fin |
+|---|---|---|---|
+| Elaboración del plan de pruebas | Gestor de calidad y proceso | 20/11/2026 | 20/11/2026 |
+| Diseño de los casos de prueba | Administrador de requerimientos y soporte | 20/11/2026 | 23/11/2026 |
+| Preparación del ambiente de pruebas | Líder de equipo | 23/11/2026 | 27/11/2026 |
+| Ejecución de los casos de prueba | Equipo de desarrollo | 24/11/2026 | 01/12/2026 |
+| Informe de pruebas | Gestor de calidad y proceso | 01/12/2026 | 01/12/2026 |
+
+| Recurso | Descripción |
+|---|---|
+| Servidor de pruebas | Clúster de Azure Kubernetes Service con la plataforma completa ([5.2.6.7](#5267-software-deployment-evidence-for-sprint-review)) |
+| Código fuente | Repositorios de la organización de GitHub del equipo ([Anexo B](#anexo-b-enlaces-a-los-repositorios-del-proyecto)) |
+| Scripts de prueba | Suites de cada servicio, pruebas de punta a punta con Playwright y axe, scripts de k6 y escaneo de OWASP ZAP |
+
+| Código | Caso de prueba | Tipo | Estado |
+|---|---|---|---|
+| CP01 | Suites automatizadas de cada servicio en su pipeline | Unitaria e integración | Culminado satisfactoriamente |
+| CP02 | Recorrido completo: factura, evaluación de riesgo, subasta, inversiones, fondeo y abono del adelanto a la MYPE | Integración | Culminado satisfactoriamente |
+| CP03 | Recarga de la billetera con Stripe confirmada por el webhook | Integración | Culminado satisfactoriamente |
+| CP04 | Correos de bienvenida y de recuperación de contraseña | Integración | Culminado satisfactoriamente |
+| CP05 | Recorridos de la MYPE en la web, con 27 pruebas de punta a punta | Sistema | Culminado satisfactoriamente |
+| CP06 | Verificación de identidad, portafolio y notificaciones *push* en la aplicación móvil | Sistema | Culminado satisfactoriamente |
+| CP07 | Accesibilidad de siete pantallas de la MYPE Web con axe | Sistema | Culminado con problemas |
+| CP08 | Pruebas de humo, carga y estrés con k6 | Estrés | Culminado satisfactoriamente |
+| CP09 | Escaneo base de seguridad con OWASP ZAP | Seguridad | Culminado con problemas |
+| CP10 | Simulacro de reversión de una versión con GitOps | Despliegue | Culminado satisfactoriamente |
+
+**Informe de pruebas (Anexo 13).** El informe clasifica cada defecto según la escala de la directiva. Un defecto crítico corta o detiene el flujo de la aplicación, uno alto debe controlarse o mejorarse, uno medio tiene bajo impacto y uno leve es una observación de forma.
+
+| Severidad | Atendidos | Pendientes | Total |
+|---|---|---|---|
+| Crítico | 2 | 0 | 2 |
+| Alto | 3 | 0 | 3 |
+| Medio | 1 | 4 | 5 |
+| Leve | 1 | 2 | 3 |
+| **Total** | **7** | **6** | **13** |
+
+| N° | Defecto | Caso | Severidad | Estado |
+|---|---|---|---|---|
+| 1 | El almacén de eventos del Finance Service perdía sus eventos al reiniciarse y dejaba sin servicio las recargas y las inversiones | CP02 | Crítico | Atendido |
+| 2 | La base de datos Oracle del Investment Service no arrancaba sobre el disco administrado de Azure | CP02 | Crítico | Atendido |
+| 3 | Algunos pods conservaban una imagen anterior porque la etiqueta se reutiliza en cada construcción | CP02 | Alto | Atendido |
+| 4 | El webhook de Stripe no llegaba al Finance Service, porque necesitaba una ruta propia sin la validación del JWT | CP03 | Alto | Atendido |
+| 5 | Varios almacenes quedaban sin programar porque cada nodo admite como máximo cuatro discos de datos | CP02 | Alto | Atendido |
+| 6 | Grafana se reiniciaba por falta de memoria | CP08 | Medio | Atendido |
+| 7 | Los botones de paginación de la lista de facturas no tienen un nombre accesible | CP07 | Medio | Pendiente |
+| 8 | El filtro por rango de fechas de la lista de facturas no tiene una etiqueta asociada | CP07 | Medio | Pendiente |
+| 9 | La web no declara una política de seguridad de contenido | CP09 | Medio | Pendiente |
+| 10 | La web no se protege contra su inclusión en marcos de otros sitios (*clickjacking*) | CP09 | Medio | Pendiente |
+| 11 | El texto secundario de algunas pantallas no alcanza el contraste mínimo | CP07 | Leve | Pendiente |
+| 12 | Faltan cabeceras de seguridad complementarias, como `X-Content-Type-Options` y `Permissions-Policy` | CP09 | Leve | Pendiente |
+| 13 | El script de arranque fallaba si el clúster estaba pausado | CP08 | Leve | Atendido |
+
+Ningún defecto crítico o alto quedó abierto, por lo que el release cumple el criterio de salida del plan de pruebas. Los seis defectos pendientes son de severidad media o leve. Tres se corrigen en la configuración de nginx de la MYPE Web y tres en sus componentes y estilos, y se registran como observaciones del release para atenderse como mejoras.
 
 ### 6.10.2. Acta de entrega y despliegue
 
-<!-- Anexo 14: entrega y despliegue del release en producción, con las tres conformidades (funcional, de pruebas y de seguridad). -->
+**Entrega, despliegue y retiro de software (Anexo 14).**
+
+| Campo | Detalle |
+|---|---|
+| Fecha de entrega | 27/11/2026, despliegue de la plataforma completa en la suscripción definitiva |
+| Producto | Sistema Vankoo: MYPE Web, aplicación móvil del inversionista, nueve servicios del backend y la función de verificación del DNI |
+| Proceso | Desarrollo |
+| Entorno | Web, móvil, servicios y bases de datos |
+| Área usuaria | Product Owner, en representación de las MYPES y los inversionistas |
+| Período de desarrollo | Del 24/08/2026 al 03/12/2026 |
+| Período de pruebas | Del 20/11/2026 al 01/12/2026 |
+| Tipo de desarrollo | Interno, por los cinco integrantes del equipo |
+| Documentación que se adjunta | Acta de conformidad e informe de pruebas con la lista de observaciones |
+
+**Conformidades para el pase a producción.** La directiva autoriza el pase solo con las tres conformidades. El equipo las dio en la reunión de cierre del Sprint 6, del 1 de diciembre de 2026 ([5.2.6.9](#5269-actas-de-reunión)):
+
+| Conformidad | Responsable | Sustento | Resultado |
+|---|---|---|---|
+| Funcional | Product Owner | El portafolio (US12) y el historial de transacciones (US13) cumplen sus criterios de aceptación, y el recorrido completo funciona en la plataforma desplegada | Conforme |
+| De las pruebas de calidad | Gestor de calidad y proceso | El informe de pruebas no tiene defectos críticos ni altos abiertos | Conforme |
+| Del análisis de vulnerabilidades | Administrador de requerimientos y soporte | El escaneo de imágenes no deja vulnerabilidades críticas con corrección disponible, el escaneo de OWASP ZAP no tiene alertas altas y los riesgos aceptados están documentados | Conforme, con las observaciones medias y leves del informe |
 
 ### 6.10.3. Marcha blanca y conformidad
 
-<!-- Anexos 15 a 18: inicio y cierre de la marcha blanca, acta de conformidad y cierre del requerimiento. -->
+**Acta de inicio de marcha blanca (Anexo 15).** La directiva prevé una marcha blanca de hasta quince días hábiles, en la que el equipo atiende con prioridad cualquier incidencia del sistema recién desplegado.
+
+| Campo | Detalle |
+|---|---|
+| Sistema | Vankoo |
+| Fecha de inicio | 02/12/2026, con la exposición final de la plataforma |
+| Fecha de fin | Hasta 15 días hábiles después del inicio |
+| Usuario del área usuaria | Product Owner |
+| Responsable técnico | Líder de equipo, con el gestor de calidad y proceso para el seguimiento de incidencias |
+| Propósito | Verificar la plataforma desplegada con su uso real antes de cerrar el requerimiento |
+| Módulos disponibles | 1. Registro, inicio de sesión y verificación de identidad. 2. Carga de facturas y lectura automática. 3. Evaluación de riesgo e inversión verde. 4. Cotización, subasta y seguimiento del fondeo. 5. Billetera, recargas e historial de movimientos. 6. Marketplace, compra de fracciones y portafolio. 7. Notificaciones por correo y *push* |
+
+Durante la marcha blanca las incidencias se reportan en la reunión de seguimiento y se atienden según su severidad, y las alertas del monitoreo avisan de cualquier caída del servicio. Al terminarla, el equipo emite el acta de cierre de marcha blanca (Anexo 16) con las observaciones registradas. Según la directiva, esas observaciones se tratan como mejoras y siguen su propio ciclo.
+
+**Acta de conformidad (Anexo 17).**
+
+| N° | Requerimiento solicitado | Cumple |
+|---|---|---|
+| 1 | US12 Gestión gráfica del portafolio | Sí |
+| 2 | US13 Historial inmutable de transacciones | Sí |
+| 3 | US20 Configuración de cuenta CCI | No, queda como siguiente paso del producto |
+| 4 | US15 Retiro a cuenta bancaria | No, queda como siguiente paso del producto |
+
+| N° | Recomendación |
+|---|---|
+| 1 | Atender los seis defectos medios y leves del informe de pruebas antes de abrir la plataforma a usuarios reales |
+| 2 | Implementar la cuenta CCI y el retiro de fondos para completar el MVP |
+| 3 | Realizar entrevistas de validación con usuarios de ambos segmentos durante la marcha blanca |
+
+**Cierre del requerimiento (Anexo 18).** El cierre se emite al terminar la marcha blanca y resume el desarrollo, las pruebas de calidad, el entrenamiento de los usuarios, la implantación y la conformidad. Para el release final, el desarrollo y las pruebas están en el capítulo V y en [6.10.1](#6101-plan-e-informe-de-pruebas-del-release), y la implantación en [5.2.6.7](#5267-software-deployment-evidence-for-sprint-review). Como Vankoo todavía no tiene usuarios reales, el entrenamiento de usuarios no aplica a este release y se realizará cuando la plataforma reciba a sus primeros usuarios.
 
 ## 6.11. Postmortem del proyecto
 
