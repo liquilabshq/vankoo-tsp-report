@@ -110,3 +110,20 @@ a, a:visited {
 @media print {
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Rótulos APA 7 de tablas y figuras: número en negrita, título en cursiva y nota debajo. */
+p.apa-label {
+    margin: 12pt 0 0;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+
+p.apa-title {
+    margin: 0 0 6pt;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+
+p.apa-note {
+    margin: 4pt 0 12pt;
+}
