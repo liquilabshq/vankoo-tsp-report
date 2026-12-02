@@ -7472,7 +7472,135 @@ Al abrir la app en iOS, el sistema solicita el permiso para enviar notificacione
 
 #### 5.2.6.6. Services Documentation Evidence for Sprint Review
 
-<!-- Endpoints documentados con OpenAPI, capturas de la interacción y commits de documentación. -->
+**Notification Service — Contrato de errores**
+
+URL del repositorio: [vankoo-notification-service](https://github.com/liquilabshq/vankoo-notification-service)
+
+Documentación local (Scalar): `http://localhost:3001/reference`
+
+Las operaciones del Notification Service no cambiaron respecto de las documentadas en la sección 5.2.4.6. En este sprint se actualizó su documento OpenAPI 3.1: declara servidores absolutos y configurables, con el API Gateway como primer servidor, y el esquema `ProblemDetails` documenta el campo `code` de cada error. La confirmación de la inversión y el envío de correos no agregan rutas REST, ya que se activan por eventos.
+
+Las respuestas de error siguen el formato *problem+json* del equipo:
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:52%">
+      <col style="width:12%">
+      <col style="width:36%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Situación</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Código</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Firebase no reconoce el token del dispositivo</td>
+        <td>400</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">device-token-rejected</code></td>
+      </tr>
+      <tr>
+        <td>El cuerpo de la petición no pasa la validación</td>
+        <td>400</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">validation-failed</code></td>
+      </tr>
+      <tr>
+        <td>Un token con formato inválido en la ruta</td>
+        <td>400</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">invalid-request</code></td>
+      </tr>
+      <tr>
+        <td>JSON mal formado</td>
+        <td>400</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">bad-request</code></td>
+      </tr>
+      <tr>
+        <td>Falta <code>X-User-Id</code> (la petición no pasó por el gateway)</td>
+        <td>401</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">unauthenticated</code></td>
+      </tr>
+      <tr>
+        <td>Ruta inexistente</td>
+        <td>404</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">not-found</code></td>
+      </tr>
+      <tr>
+        <td>Firebase, el correo o Profile Service no responden, o faltan permisos en Firebase</td>
+        <td>502</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">bad-gateway</code></td>
+      </tr>
+      <tr>
+        <td>Cualquier otro error</td>
+        <td>500</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">internal-error</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Por ejemplo, cuando Firebase rechaza el token al registrar un dispositivo, el servicio responde:
+
+```json
+{
+  "type": "https://docs.vankoo.dev/errors/device-token-rejected",
+  "title": "Device token rejected",
+  "status": 400,
+  "detail": "Firebase does not recognise the device token. The app must request a new one.",
+  "code": "device-token-rejected"
+}
+```
+
+En `validation-failed`, cada elemento de `errors` indica el campo y la regla incumplida: `required`, `invalid-format`, `invalid-length` u `out-of-range`.
+
+<!-- OPCIONAL (Scalar): POST /api/v1/device-registrations con un token inválido, respondiendo 400 device-token-rejected. -->
+
+**Commits relacionados con la documentación**
+
+<div style="font-size:80%;">
+  <table border="1" cellspacing="0" cellpadding="5" style="display:table; width:100%; max-width:100%; table-layout:fixed; border-collapse:collapse; overflow-wrap:anywhere; white-space:normal; line-height:1.25;">
+    <colgroup>
+      <col style="width:13%">
+      <col style="width:17%">
+      <col style="width:9%">
+      <col style="width:24%">
+      <col style="width:26%">
+      <col style="width:11%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Repository</th>
+        <th scope="col">Branch</th>
+        <th scope="col">Commit Id</th>
+        <th scope="col">Commit Message</th>
+        <th scope="col">Commit Message Body</th>
+        <th scope="col">Committed on (Date)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>problem-json-contract</code></td>
+        <td>bf6c669</td>
+        <td>fix(rest): answer errors with the team's problem+json contract</td>
+        <td>Documenta el campo <code>code</code> en el esquema <code>ProblemDetails</code> y la tabla de errores del README.</td>
+        <td>24/11/2026</td>
+      </tr>
+      <tr>
+        <td>liquilabshq/<wbr>vankoo-notification-service</td>
+        <td><code style="white-space:normal; overflow-wrap:anywhere;">fix/<wbr>openapi-absolute-servers</code></td>
+        <td>1b41698</td>
+        <td>fix(docs): use absolute, configurable OpenAPI servers so Scalar works from the gateway and the service</td>
+        <td>El OpenAPI declara servidores absolutos y configurables, con el API Gateway como primer servidor.</td>
+        <td>03/11/2026</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+El Risk Service no agregó operaciones en este sprint; su documentación vigente es la de la sección 5.2.5.6. La aplicación móvil no expone una API propia.
 
 #### 5.2.6.7. Software Deployment Evidence for Sprint Review
 
