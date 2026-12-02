@@ -7790,7 +7790,133 @@ El Risk Service no agregó operaciones en este sprint; su documentación vigente
 
 #### 5.2.6.7. Software Deployment Evidence for Sprint Review
 
-<!-- Despliegue del sprint: creación de recursos, configuración en el proveedor cloud y automatización, con capturas y explicación de cada paso. -->
+En el Sprint 6 el despliegue pasó de Azure Container Apps a Azure Kubernetes Service (AKS), según lo acordado en la retrospectiva del Sprint 5. Las diez aplicaciones de Vankoo y sus nueve almacenes de datos corren en un clúster administrado, se sincronizan desde Git con Argo CD, se publican por HTTPS en un nombre DNS de Azure y se vigilan con Prometheus y Grafana. El trabajo corresponde a las tareas `GEN-12` (despliegue en AKS), `GEN-13` (integraciones externas), `GEN-14` (métricas y objetivos de nivel de servicio) y `GEN-16` (seguridad de las cargas de trabajo). La infraestructura de Container Apps de los sprints anteriores se conservó sin cambios, y AKS se añadió como una capa nueva de Vankoo Infra.
+
+![Arquitectura de despliegue de Vankoo en Azure Kubernetes Service](./assets/cap5-product-implementation/sprint-6/deployment-evidence/01-diagrama-despliegue-aks.png)
+
+El diagrama resume el despliegue. Los usuarios y el webhook de Stripe entran por HTTPS al balanceador de Azure, ingress-nginx reparte el tráfico entre el API Gateway, la web de la MYPE y el webhook, y los microservicios guardan sus datos en almacenes con disco propio dentro del clúster. Argo CD mantiene el clúster sincronizado con el repositorio de infraestructura, y fuera del clúster quedan el registro de imágenes, la función de verificación del DNI, el correo, el OCR y los servicios externos. La fuente editable del diagrama está junto a la imagen, en formato draw.io.
+
+**1) Clúster y scripts de operación**
+
+El clúster se define en la capa `terraform/aks`, con su propio estado y sin tocar las capas de Container Apps. Usa Kubernetes 1.36.5, Azure CNI en modo overlay con Cilium como plano de datos, para que las políticas de red se apliquen de verdad, y el plano de control en el nivel gratuito. El kubelet recibe el rol `AcrPull` sobre el registro de contenedores, así que los nodos descargan las imágenes sin credenciales adicionales.
+
+La operación diaria se hace con los scripts de `scripts/aks/`:
+
+| Script | Qué hace |
+|---|---|
+| `aks-up.sh` | Arranca el clúster si estaba pausado, aplica Terraform e instala ingress-nginx |
+| `aks-build.sh` | Construye las diez imágenes `linux/amd64` en el propio registro de Azure, etiquetadas con el commit y con `aks` |
+| `aks-deploy.sh` | Crea el Secret y los ConfigMaps del entorno a partir del `.env` de cada integrante, sin imprimir ningún valor, y aplica el overlay |
+| `aks-platform.sh` | Instala Argo CD, cert-manager y el monitoreo, y registra la aplicación `vankoo` en Argo CD |
+| `aks-email.sh` | Aplica la capa de correo con Azure Communication Services |
+| `aks-stop.sh` y `aks-destroy.sh` | Pausan el clúster conservando los discos, o lo eliminan |
+
+**2) Manifiestos de Kubernetes**
+
+Los manifiestos se componen con Kustomize. Una base común describe cada microservicio y cada almacén una sola vez, y los overlays declaran solo las diferencias de cada entorno: `local` para un clúster kind en la máquina de cada integrante y `azure` para AKS, que toma las imágenes del registro de Azure, usa Amazon S3 en lugar de MinIO, añade la web de la MYPE y activa HTTPS. Al renderizar el overlay se obtienen los siguientes recursos:
+
+| Recurso | Cantidad | Uso en Vankoo |
+|---|---|---|
+| Deployment | 10 | Los nueve servicios del backend y la web de la MYPE, sin estado |
+| StatefulSet | 9 | PostgreSQL de IAM, Profile, Finance y Risk, MongoDB de Invoicing, Oracle de Investment, Kafka, Axon Server y Mailpit, con un disco administrado de Azure por réplica |
+| Service | 19 | Todos de tipo `ClusterIP`, sin acceso desde fuera del clúster |
+| Ingress | 2 | La entrada pública y el webhook de Stripe |
+| HorizontalPodAutoscaler | 5 | Gateway, IAM, Invoicing, Profile e Investment, de una a tres réplicas al 70 % de CPU |
+| NetworkPolicy | 6 | Tráfico permitido solo entre los pods del namespace, más las excepciones necesarias |
+| ServiceAccount, Role y RoleBinding | 20, 2 y 2 | Una cuenta por carga de trabajo y dos roles para las personas |
+
+A diferencia de Container Apps, donde la mensajería en la nube dependía de Azure Event Hubs, en AKS Kafka corre dentro del clúster como un StatefulSet, igual que en el entorno local. Así los servicios usan la misma configuración de Kafka en todos los entornos, y Axon Server, el almacén de eventos del Finance Service, también queda en el clúster con su disco persistente.
+
+Los microservicios declaran sondas de arranque, de disponibilidad y de vida sobre los endpoints de Actuator o de salud de cada lenguaje, y se actualizan con `RollingUpdate` (`maxSurge: 1` y `maxUnavailable: 0`), de modo que Kubernetes solo retira un pod cuando el nuevo ya responde.
+
+**3) Publicación por HTTPS**
+
+La única entrada al clúster es ingress-nginx, publicado con un Azure Load Balancer y una etiqueta DNS de Azure. El Ingress principal envía las rutas `/<servicio>/api` al API Gateway y el resto a la web de la MYPE, que así comparte origen con la API. Un segundo Ingress expone solo el webhook de Stripe hacia el Finance Service, porque Stripe no envía el JWT que exige el gateway. cert-manager obtiene el certificado de Let's Encrypt con el reto HTTP-01, lo renueva solo y ambos Ingress redirigen HTTP a HTTPS.
+
+![Web de la MYPE publicada por HTTPS desde el clúster de AKS](./assets/cap5-product-implementation/sprint-6/deployment-evidence/02-web-publica-https.png)
+
+```
+URL pública:  https://vankoo-liquilabs.northcentralus.cloudapp.azure.com
+Emisor:       Let's Encrypt (YR2)
+Vigencia:     27/11/2026 al 25/02/2027, con renovación automática
+Certificado:  vankoo-tls   Ready=True
+```
+
+**4) Despliegue continuo con Argo CD (GitOps)**
+
+El estado deseado del clúster vive en Git, en el overlay de Vankoo Infra, y Argo CD se encarga de que lo que corre en AKS coincida con él. La aplicación `vankoo` tiene activadas la sincronización automática, la poda de los recursos que desaparecen de Git y la autocorrección, e ignora el número de réplicas porque lo gobierna el autoescalado. Solo el Secret y los ConfigMaps del entorno quedan fuera de Git, porque contienen valores sensibles y los crea `aks-deploy.sh`.
+
+```yaml
+spec:
+  source:
+    repoURL: https://github.com/liquilabshq/vankoo-infra.git
+    targetRevision: develop
+    path: k8s/overlays/azure-ncus
+  destination: {server: https://kubernetes.default.svc, namespace: vankoo}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    retry: {limit: 3, backoff: {duration: 30s, factor: 2, maxDuration: 5m}}
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers: [/spec/replicas]
+```
+
+![Aplicación vankoo sincronizada y sana en Argo CD](./assets/cap5-product-implementation/sprint-6/deployment-evidence/03-argocd-aplicacion.png)
+
+Como Git es la única fuente de verdad, revertir un despliegue es revertir su commit. El 24 de noviembre se hizo un simulacro: se publicó a propósito una versión de la web que apuntaba a una imagen inexistente y luego se revirtió, mientras un script registraba cada pocos segundos el estado de Argo CD, de los pods y de la URL pública.
+
+| Hora (Lima) | Commit | Estado en Argo CD | Web pública |
+|---|---|---|---|
+| 20:31:14 | `00c83dc`, imagen inexistente | Synced y Progressing, el pod nuevo en `ErrImagePull` | 200, sigue atendiendo el pod anterior |
+| 20:31:47 | `405c2a2`, `git revert` | OutOfSync y, siete segundos después, Synced y Healthy | 200, el pod roto se elimina |
+
+La web respondió 200 en todas las mediciones, porque el `RollingUpdate` nunca retiró el pod sano mientras el nuevo no estuviera listo.
+
+![Historial de Argo CD con la versión rota y su reversión](./assets/cap5-product-implementation/sprint-6/deployment-evidence/04-argocd-simulacro-reversion.png)
+
+**5) Integraciones externas desde el clúster**
+
+| Integración | Cómo se configura | Comprobación |
+|---|---|---|
+| Correo con Azure Communication Services | Capa `terraform/email` y envío por la API de ACS desde el Notification Service y el IAM Service ([notification#6](https://github.com/liquilabshq/vankoo-notification-service/pull/6) e [iam#19](https://github.com/liquilabshq/vankoo-iam-service/pull/19)) | Llegaron el correo de bienvenida y el de recuperación de contraseña |
+| Notificaciones *push* con Firebase | Credenciales de la cuenta de servicio en el Secret y `PUSH_PROVIDER=firebase` | La aplicación Android recibió «Recarga acreditada» e «Inversión realizada» |
+| Webhook de Stripe | Endpoint registrado en la cuenta de prueba de Stripe hacia el Ingress del Finance Service | Una recarga de prueba pasó a `SUCCEEDED` sin intervención |
+| Verificación del DNI | Función serverless con la fuente de API Perú, cuya URL y clave recibe el Profile Service | El KYC del inversionista pasó a `VERIFIED` o `REJECTED` según el DNI |
+
+Todas las claves llegan a los contenedores desde el Secret `vankoo-secrets`, cada una por separado con `secretKeyRef`, y ninguna está en Git.
+
+**6) Métricas y objetivos de nivel de servicio**
+
+El monitoreo usa kube-prometheus-stack en el namespace `monitoring`. El API Gateway expone sus métricas a Prometheus con histogramas de latencia ([api-gateway#18](https://github.com/liquilabshq/vankoo-api-gateway/pull/18)), y sobre ellas se definieron dos objetivos de nivel de servicio: el 99 % de las peticiones sin errores 5xx y una latencia p95 por debajo de un segundo. Las reglas de alerta vigilan el consumo rápido del presupuesto de errores, la latencia, los reinicios de pods, los Deployments sin réplicas, los almacenes caídos y la memoria de los nodos, y un *runbook* indica qué revisar ante cada una.
+
+![Reglas de alerta de Vankoo en Prometheus, todas inactivas](./assets/cap5-product-implementation/sprint-6/deployment-evidence/05-prometheus-alertas.png)
+
+En las últimas tres horas antes de la captura la disponibilidad se mantuvo en 1, es decir, sin errores 5xx, y la latencia p95 estuvo casi siempre por debajo de 50 ms, con picos de alrededor de 0,45 s al arrancar los servicios.
+
+![Disponibilidad y latencia p95 del API Gateway en Prometheus](./assets/cap5-product-implementation/sprint-6/deployment-evidence/06-prometheus-slo.png)
+
+El tablero «Vankoo · Visión general» de Grafana reúne la disponibilidad, la latencia, las peticiones por código de estado y el uso de CPU y memoria de cada servicio.
+
+![Tablero de Vankoo en Grafana](./assets/cap5-product-implementation/sprint-6/deployment-evidence/07-grafana-tablero.png)
+
+**7) Seguridad de las cargas de trabajo**
+
+El namespace `vankoo` admite por defecto solo el tráfico entre sus propios pods, y cinco políticas más abren lo imprescindible: el controlador de Ingress hacia el gateway, la web y el webhook, Prometheus hacia las métricas del gateway y el pod temporal de cert-manager. Cada Deployment y StatefulSet corre con su propia ServiceAccount y sin token de la API de Kubernetes ([vankoo-infra#48](https://github.com/liquilabshq/vankoo-infra/pull/48)), y los contenedores de las aplicaciones no pueden escalar privilegios ni conservar capabilities de Linux. Para las personas hay dos roles en el namespace: uno de lectura, sin acceso a los Secrets, y otro de operación, que permite reiniciar, escalar y abrir un port-forward pero no ejecutar comandos dentro de los contenedores.
+
+**8) Traslado a la suscripción definitiva**
+
+El clúster se levantó primero en la región Central US, donde se hicieron las pruebas y el simulacro de reversión. El 27 de noviembre, por el crédito restante de esa suscripción, la plataforma se trasladó a la suscripción del equipo en la región North Central US con los mismos scripts y manifiestos. Solo cambiaron el nombre del clúster, el registro de contenedores y el nombre DNS, recogidos en un overlay `azure-ncus` que reutiliza todo lo demás. Ese overlay se integró en `develop` ([vankoo-infra#55](https://github.com/liquilabshq/vankoo-infra/pull/55)), y desde entonces Argo CD sigue esa rama. En esta suscripción el clúster y el registro se crearon con la CLI de Azure, porque la capa base de Terraform habría chocado con el recurso de OCR que ya existía en ella.
+
+```
+Clúster:  vankoo-aks-ncus · Kubernetes 1.36.5 · North Central US
+Nodos:    2 × Standard_E2s_v3 + 1 × Standard_E2as_v4 (16 GB cada uno), Ready
+Pods:     20 en el namespace vankoo, todos Running y listos
+Argo CD:  aplicación vankoo Synced y Healthy
+HPA:      Profile en 2 réplicas, el resto en 1
+```
+
+El traslado confirmó que el despliegue es reproducible: con los mismos scripts y overlays la plataforma completa quedó operativa en otra suscripción en menos de un día.
 
 #### 5.2.6.8. Team Collaboration Insights during Sprint
 
