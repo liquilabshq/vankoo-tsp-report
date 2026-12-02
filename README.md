@@ -209,6 +209,16 @@
       - [5.2.5.7. Software Deployment Evidence for Sprint Review](#5257-software-deployment-evidence-for-sprint-review)
       - [5.2.5.8. Team Collaboration Insights during Sprint](#5258-team-collaboration-insights-during-sprint)
       - [5.2.5.9. Actas de reunión](#5259-actas-de-reunión)
+    - [5.2.6. Sprint 6](#526-sprint-6)
+      - [5.2.6.1. Sprint Planning 6](#5261-sprint-planning-6)
+      - [5.2.6.2. Sprint Backlog 6](#5262-sprint-backlog-6)
+      - [5.2.6.3. Development Evidence for Sprint Review](#5263-development-evidence-for-sprint-review)
+      - [5.2.6.4. Testing Suite Evidence for Sprint Review](#5264-testing-suite-evidence-for-sprint-review)
+      - [5.2.6.5. Execution Evidence for Sprint Review](#5265-execution-evidence-for-sprint-review)
+      - [5.2.6.6. Services Documentation Evidence for Sprint Review](#5266-services-documentation-evidence-for-sprint-review)
+      - [5.2.6.7. Software Deployment Evidence for Sprint Review](#5267-software-deployment-evidence-for-sprint-review)
+      - [5.2.6.8. Team Collaboration Insights during Sprint](#5268-team-collaboration-insights-during-sprint)
+      - [5.2.6.9. Actas de reunión](#5269-actas-de-reunión)
 - [Capítulo VI: Team Software Process](#capítulo-vi-team-software-process)
   - [6.1. TSP Launch Overview](#61-tsp-launch-overview)
   - [6.2. TSP Roles \& Scrum Roles](#62-tsp-roles--scrum-roles)
@@ -222,8 +232,29 @@
   - [6.5. Normas ISO aplicables a Vankoo](#65-normas-iso-aplicables-a-vankoo)
     - [6.5.1. ISO/IEC/IEEE 12207:2026: procesos del ciclo de vida](#651-isoiecieee-122072026-procesos-del-ciclo-de-vida)
     - [6.5.2. NTP-ISO/IEC 27001:2022: seguridad de la información](#652-ntp-isoiec-270012022-seguridad-de-la-información)
+    - [6.5.3. ISO/IEC 15504: capacidad de los procesos](#653-isoiec-15504-capacidad-de-los-procesos)
   - [6.6. Métricas de calidad del equipo](#66-métricas-de-calidad-del-equipo)
-- [Avance de Conclusiones](#avance-de-conclusiones)
+  - [6.7. Gestión de la calidad TSP](#67-gestión-de-la-calidad-tsp)
+    - [6.7.1. Plan y perfil de calidad](#671-plan-y-perfil-de-calidad)
+    - [6.7.2. Process Quality Index por microservicio](#672-process-quality-index-por-microservicio)
+    - [6.7.3. Problemas de calidad por rol TSP](#673-problemas-de-calidad-por-rol-tsp)
+  - [6.8. Estimación ágil del equipo](#68-estimación-ágil-del-equipo)
+    - [6.8.1. Story points y escala de referencia](#681-story-points-y-escala-de-referencia)
+    - [6.8.2. Sesión de Planning Poker](#682-sesión-de-planning-poker)
+  - [6.9. Gestión de riesgos y continuidad del proceso](#69-gestión-de-riesgos-y-continuidad-del-proceso)
+    - [6.9.1. Inventario de activos y matriz de riesgos](#691-inventario-de-activos-y-matriz-de-riesgos)
+    - [6.9.2. Mantenimiento y gestión de recursos](#692-mantenimiento-y-gestión-de-recursos)
+    - [6.9.3. Continuidad del proceso ante contingencias](#693-continuidad-del-proceso-ante-contingencias)
+  - [6.10. Pase a producción según la directiva de SANIPES](#610-pase-a-producción-según-la-directiva-de-sanipes)
+    - [6.10.1. Plan e informe de pruebas del release](#6101-plan-e-informe-de-pruebas-del-release)
+    - [6.10.2. Acta de entrega y despliegue](#6102-acta-de-entrega-y-despliegue)
+    - [6.10.3. Marcha blanca y conformidad](#6103-marcha-blanca-y-conformidad)
+  - [6.11. Postmortem del proyecto](#611-postmortem-del-proyecto)
+    - [6.11.1. Resultados frente al plan](#6111-resultados-frente-al-plan)
+    - [6.11.2. Lecciones aprendidas y futuro del TSP en Vankoo](#6112-lecciones-aprendidas-y-futuro-del-tsp-en-vankoo)
+- [Conclusiones](#conclusiones)
+  - [Conclusiones y recomendaciones](#conclusiones-y-recomendaciones)
+  - [Video About-the-Team](#video-about-the-team)
 - [Bibliografía](#bibliografía)
 - [Anexos](#anexos)
 
@@ -6701,6 +6732,48 @@ A continuación, se presenta el registro de las reuniones sostenidas por el equi
 
 <hr class="page-break">
 
+### 5.2.6. Sprint 6
+
+<!-- Introducción breve del Sprint 6, último del proyecto: cierre del MVP (US12, US13, US15 y US20) y despliegue final en Azure Kubernetes Service. -->
+
+#### 5.2.6.1. Sprint Planning 6
+
+<!-- Cuadro del Sprint Planning según el enunciado, con el resumen de la review y la retrospectiva del Sprint 5. -->
+
+#### 5.2.6.2. Sprint Backlog 6
+
+<!-- Introducción, captura y enlace del tablero, y tabla de user stories con sus work-items. -->
+
+#### 5.2.6.3. Development Evidence for Sprint Review
+
+<!-- Tabla de commits de implementación por repositorio. -->
+
+#### 5.2.6.4. Testing Suite Evidence for Sprint Review
+
+<!-- Pruebas unitarias, de integración y de aceptación (.feature) del sprint, con la tabla de commits de testing. -->
+
+#### 5.2.6.5. Execution Evidence for Sprint Review
+
+<!-- Capturas de las vistas implementadas y enlace al video de ejecución. -->
+
+#### 5.2.6.6. Services Documentation Evidence for Sprint Review
+
+<!-- Endpoints documentados con OpenAPI, capturas de la interacción y commits de documentación. -->
+
+#### 5.2.6.7. Software Deployment Evidence for Sprint Review
+
+<!-- Despliegue del sprint: creación de recursos, configuración en el proveedor cloud y automatización, con capturas y explicación de cada paso. -->
+
+#### 5.2.6.8. Team Collaboration Insights during Sprint
+
+<!-- Analíticos de colaboración y commits en GitHub por integrante. -->
+
+#### 5.2.6.9. Actas de reunión
+
+<!-- Fecha, hora, lugar, asistentes, temas tratados, acuerdos y evidencia de cada reunión del Sprint 6. -->
+
+<hr class="page-break">
+
 # Capítulo VI: Team Software Process
 
 <!-- Aplicación del TSP de Watts S. Humphrey al equipo: dónde se documenta cada hito del TSP Launch, la estructura de roles TSP y Scrum, el User Story Mapping del MVP, los procesos del equipo en BPMN, las normas ISO aplicables y las métricas de calidad. -->
@@ -7067,6 +7140,10 @@ Un sistema de gestión completo exige definir su alcance, evaluar los riesgos y 
 
 El equipo propone adoptar los controles pendientes en el orden de menor costo y mayor efecto. Primero, CODEOWNERS, protección de `develop` y pipeline de CI en todos los repositorios de código (8.4 y 8.32), que se configuran en horas. Después, el análisis de dependencias dentro del pipeline (8.8) y un ambiente de pruebas compartido (8.31). Por último, las pruebas de seguridad dinámicas (8.29) y la política de privacidad (5.34), antes de operar con usuarios reales.
 
+### 6.5.3. ISO/IEC 15504: capacidad de los procesos
+
+<!-- Nivel de capacidad de los procesos del equipo según ISO/IEC 15504, evaluado sobre un microservicio (Risk Service). -->
+
 ## 6.6. Métricas de calidad del equipo
 
 <!-- Datos de calidad del proceso: compromiso por sprint, pruebas registradas, defectos por fase de detección, yield y metas para el siguiente relanzamiento. -->
@@ -7102,9 +7179,83 @@ El equipo propone las siguientes metas para validarlas en el próximo relanzamie
 | Criterios de aceptación con al menos un caso de prueba | Sin medir | 100% |
 | Tiempo registrado por fase en cada tarea | Sin medir | 100% de las tareas |
 
+## 6.7. Gestión de la calidad TSP
+
+<!-- Gestión de la calidad según el TSP: plan de calidad, perfil de calidad y PQI aplicados a Vankoo. -->
+
+### 6.7.1. Plan y perfil de calidad
+
+<!-- Metas de la Tabla 3 del TSP y las cinco dimensiones del perfil de calidad. -->
+
+### 6.7.2. Process Quality Index por microservicio
+
+<!-- Matriz PQI por servicio, diagnóstico y plan de acción de los servicios en riesgo. -->
+
+### 6.7.3. Problemas de calidad por rol TSP
+
+<!-- Dos problemas de calidad y su solución por integrante, según la dimensión del perfil de calidad ligada a su rol. -->
+
+## 6.8. Estimación ágil del equipo
+
+<!-- Story points, escala, historia base y Planning Poker aplicados al backlog de Vankoo. -->
+
+### 6.8.1. Story points y escala de referencia
+
+<!-- Elementos del story point (riesgo, complejidad y repetición), escala Fibonacci e historia base. -->
+
+### 6.8.2. Sesión de Planning Poker
+
+<!-- Sesión de estimación sobre las historias restantes del MVP y su efecto en el plan de los últimos sprints. -->
+
+## 6.9. Gestión de riesgos y continuidad del proceso
+
+<!-- Gestión de riesgos de TI, mantenimiento, recursos y continuidad del proceso ante contingencias. -->
+
+### 6.9.1. Inventario de activos y matriz de riesgos
+
+<!-- Activos de Vankoo, riesgo inherente y residual, controles y respuesta al riesgo con la matriz de probabilidad e impacto. -->
+
+### 6.9.2. Mantenimiento y gestión de recursos
+
+<!-- Tipos de mantenimiento (correctivo, preventivo, adaptativo y perfectivo) y efecto de operar con menos recursos. -->
+
+### 6.9.3. Continuidad del proceso ante contingencias
+
+<!-- Modelo TSP + PSP para mantener activo el proceso ante una contingencia como una pandemia. -->
+
+## 6.10. Pase a producción según la directiva de SANIPES
+
+<!-- Formatos de la directiva DIR-005-2024-SANIPES-OTI (NTP-ISO/IEC 12207:2016) aplicados al release final de Vankoo. -->
+
+### 6.10.1. Plan e informe de pruebas del release
+
+<!-- Anexos 12 y 13: plan de pruebas y defectos por severidad (crítico, alto, medio y leve). -->
+
+### 6.10.2. Acta de entrega y despliegue
+
+<!-- Anexo 14: entrega y despliegue del release en producción, con las tres conformidades (funcional, de pruebas y de seguridad). -->
+
+### 6.10.3. Marcha blanca y conformidad
+
+<!-- Anexos 15 a 18: inicio y cierre de la marcha blanca, acta de conformidad y cierre del requerimiento. -->
+
+## 6.11. Postmortem del proyecto
+
+<!-- Cierre del ciclo TSP: resultados del proyecto frente al plan y lecciones del equipo. -->
+
+### 6.11.1. Resultados frente al plan
+
+<!-- Story points comprometidos y entregados por sprint, cumplimiento de los Sprint Goals y metas de calidad. -->
+
+### 6.11.2. Lecciones aprendidas y futuro del TSP en Vankoo
+
+<!-- Qué funcionó como equipo, qué se cambiaría y cómo escalaría el proceso (TSPm, equipos distribuidos y tendencias). -->
+
 <hr class="page-break">
 
-# Avance de Conclusiones
+# Conclusiones
+
+## Conclusiones y recomendaciones
 
 <!-- Conclusiones sobre el trabajo en relación a los Problem Statements, los assumptions frente al comportamiento real de los segmentos, los Hypothesis Statements y los criterios de éxito del proceso Lean UX, contrastados con los resultados de las validaciones. Incluir recomendaciones sobre los siguientes pasos del roadmap de los productos digitales. -->
 
@@ -7129,6 +7280,10 @@ El equipo propone las siguientes metas para validarlas en el próximo relanzamie
 4. **Hacer visible la confianza en la interfaz:** panel de estados de la factura en tiempo real, desglose explícito del costo neto y la TCEA antes de confirmar, contenido educativo sobre factoring y marco regulatorio (Ley N° 31362, CAVALI, SBS/SMV) y verificación biométrica.
 
 6. **Extender el despliegue en Azure** a IAM, Profile y API Gateway con pipelines de CI/CD, y **ampliar la muestra** a tres entrevistas adicionales por segmento para la TB2, complementadas con una encuesta de satisfacción que sirva como línea base para H04.
+
+## Video About-the-Team
+
+<!-- Resumen del video, pauta de secuencias con su tiempo de inicio (hh:mm:ss), cuadro representativo y URL publicada. -->
 
 <hr class="page-break">
 
