@@ -1,0 +1,6 @@
+{
+  "extends": ["bpmnlint:recommended", "plugin:camunda-compat/camunda-cloud-8-8"],
+  "rules": {
+    "camunda-compat/user-task-definition": "off"
+  }
+}

@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Vankoo29110ProjectManagement" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.40.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:collaboration id="Collaboration_Vankoo29110ProjectManagement">
+    <bpmn:participant id="Pool_Vankoo29110ProjectManagement" name="Vankoo · ISO/IEC 29110 · Gestión del proyecto" processRef="Vankoo29110ProjectManagement" />
+  </bpmn:collaboration>
+  <bpmn:process id="Vankoo29110ProjectManagement" name="Gestión del proyecto (ISO/IEC 29110)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Vankoo29110ProjectManagement">
+      <bpmn:lane id="Lane_CUS" name="Cliente (PO · Salim)">
+        <bpmn:flowNodeRef>BacklogAgreed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AcceptPlan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DecideChange</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AcceptProduct</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ProjectClosed</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_PM" name="Gerente del proyecto (Daniel)">
+        <bpmn:flowNodeRef>PM01</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PM02</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ChangeRequested</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergeChange</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PM03</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Deviation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>LastSprint</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PM04</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergePlan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergeExec</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_TL" name="Líder técnico (Anjali)">
+        <bpmn:flowNodeRef>AnalyzeChange</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_WT" name="Equipo de trabajo">
+        <bpmn:flowNodeRef>EstimateTasks</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Corrective</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="BacklogAgreed" name="Visión y Product Backlog acordados">
+      <bpmn:outgoing>F_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="PM01" name="PM.01 Planificar el sprint: goal, tareas, riesgos y versiones">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="pm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_19</bpmn:incoming>
+      <bpmn:outgoing>F_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="EstimateTasks" name="Estimar las tareas y comprometerse con el plan">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="wt" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_02</bpmn:incoming>
+      <bpmn:outgoing>F_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="AcceptPlan" name="Revisar y aceptar el plan">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="cus" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_03</bpmn:incoming>
+      <bpmn:outgoing>F_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="PM02" name="PM.02 Ejecutar el plan y registrar el avance">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="pm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_20</bpmn:incoming>
+      <bpmn:outgoing>F_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="ChangeRequested" name="¿Solicitud de cambio?" default="F_07">
+      <bpmn:incoming>F_05</bpmn:incoming>
+      <bpmn:outgoing>F_06</bpmn:outgoing>
+      <bpmn:outgoing>F_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="AnalyzeChange" name="Analizar el impacto técnico del cambio">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="tl" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_06</bpmn:incoming>
+      <bpmn:outgoing>F_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="DecideChange" name="Aprobar o rechazar el cambio">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="cus" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_08</bpmn:incoming>
+      <bpmn:outgoing>F_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="MergeChange">
+      <bpmn:incoming>F_07</bpmn:incoming>
+      <bpmn:incoming>F_09</bpmn:incoming>
+      <bpmn:outgoing>F_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="PM03" name="PM.03 Evaluar el avance contra el plan">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="pm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_10</bpmn:incoming>
+      <bpmn:outgoing>F_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Deviation" name="¿Desviación del plan?" default="F_13">
+      <bpmn:incoming>F_11</bpmn:incoming>
+      <bpmn:outgoing>F_12</bpmn:outgoing>
+      <bpmn:outgoing>F_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Corrective" name="Aplicar la acción correctiva">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="wt" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_12</bpmn:incoming>
+      <bpmn:outgoing>F_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="LastSprint" name="¿Último sprint?" default="F_16">
+      <bpmn:incoming>F_13</bpmn:incoming>
+      <bpmn:outgoing>F_15</bpmn:outgoing>
+      <bpmn:outgoing>F_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="PM04" name="PM.04 Cerrar el proyecto y entregar el producto">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="pm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_15</bpmn:incoming>
+      <bpmn:outgoing>F_17</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="AcceptProduct" name="Aceptar el producto">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="cus" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_17</bpmn:incoming>
+      <bpmn:outgoing>F_18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="ProjectClosed" name="Proyecto cerrado">
+      <bpmn:incoming>F_18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="MergePlan">
+      <bpmn:incoming>F_01</bpmn:incoming>
+      <bpmn:incoming>F_16</bpmn:incoming>
+      <bpmn:outgoing>F_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="MergeExec">
+      <bpmn:incoming>F_04</bpmn:incoming>
+      <bpmn:incoming>F_14</bpmn:incoming>
+      <bpmn:outgoing>F_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="F_01" sourceRef="BacklogAgreed" targetRef="MergePlan" />
+    <bpmn:sequenceFlow id="F_02" sourceRef="PM01" targetRef="EstimateTasks" />
+    <bpmn:sequenceFlow id="F_03" sourceRef="EstimateTasks" targetRef="AcceptPlan" />
+    <bpmn:sequenceFlow id="F_04" sourceRef="AcceptPlan" targetRef="MergeExec" />
+    <bpmn:sequenceFlow id="F_05" sourceRef="PM02" targetRef="ChangeRequested" />
+    <bpmn:sequenceFlow id="F_06" name="Sí" sourceRef="ChangeRequested" targetRef="AnalyzeChange">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=solicitudDeCambio = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_07" name="No" sourceRef="ChangeRequested" targetRef="MergeChange" />
+    <bpmn:sequenceFlow id="F_08" sourceRef="AnalyzeChange" targetRef="DecideChange" />
+    <bpmn:sequenceFlow id="F_09" sourceRef="DecideChange" targetRef="MergeChange" />
+    <bpmn:sequenceFlow id="F_10" sourceRef="MergeChange" targetRef="PM03" />
+    <bpmn:sequenceFlow id="F_11" sourceRef="PM03" targetRef="Deviation" />
+    <bpmn:sequenceFlow id="F_12" name="Sí" sourceRef="Deviation" targetRef="Corrective">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=desviacion = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_13" name="No" sourceRef="Deviation" targetRef="LastSprint" />
+    <bpmn:sequenceFlow id="F_14" sourceRef="Corrective" targetRef="MergeExec" />
+    <bpmn:sequenceFlow id="F_15" name="Sí" sourceRef="LastSprint" targetRef="PM04">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=ultimoSprint = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_16" name="No" sourceRef="LastSprint" targetRef="MergePlan" />
+    <bpmn:sequenceFlow id="F_17" sourceRef="PM04" targetRef="AcceptProduct" />
+    <bpmn:sequenceFlow id="F_18" sourceRef="AcceptProduct" targetRef="ProjectClosed" />
+    <bpmn:sequenceFlow id="F_19" sourceRef="MergePlan" targetRef="PM01" />
+    <bpmn:sequenceFlow id="F_20" sourceRef="MergeExec" targetRef="PM02" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Vankoo29110ProjectManagement">
+    <bpmndi:BPMNPlane id="BPMNPlane_Vankoo29110ProjectManagement" bpmnElement="Collaboration_Vankoo29110ProjectManagement">
+      <bpmndi:BPMNShape id="Pool_Vankoo29110ProjectManagement_di" bpmnElement="Pool_Vankoo29110ProjectManagement" isHorizontal="true">
+        <dc:Bounds x="150" y="60" width="2690" height="520" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CUS_di" bpmnElement="Lane_CUS" isHorizontal="true">
+        <dc:Bounds x="180" y="60" width="2660" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PM_di" bpmnElement="Lane_PM" isHorizontal="true">
+        <dc:Bounds x="180" y="190" width="2660" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_TL_di" bpmnElement="Lane_TL" isHorizontal="true">
+        <dc:Bounds x="180" y="320" width="2660" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_WT_di" bpmnElement="Lane_WT" isHorizontal="true">
+        <dc:Bounds x="180" y="450" width="2660" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BacklogAgreed_di" bpmnElement="BacklogAgreed">
+        <dc:Bounds x="282" y="107" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="245" y="147" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM01_di" bpmnElement="PM01">
+        <dc:Bounds x="570" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EstimateTasks_di" bpmnElement="EstimateTasks">
+        <dc:Bounds x="740" y="475" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AcceptPlan_di" bpmnElement="AcceptPlan">
+        <dc:Bounds x="910" y="85" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM02_di" bpmnElement="PM02">
+        <dc:Bounds x="1250" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ChangeRequested_di" bpmnElement="ChangeRequested" isMarkerVisible="true">
+        <dc:Bounds x="1465" y="230" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1435" y="284" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AnalyzeChange_di" bpmnElement="AnalyzeChange">
+        <dc:Bounds x="1590" y="345" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DecideChange_di" bpmnElement="DecideChange">
+        <dc:Bounds x="1590" y="85" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeChange_di" bpmnElement="MergeChange" isMarkerVisible="true">
+        <dc:Bounds x="1805" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM03_di" bpmnElement="PM03">
+        <dc:Bounds x="1930" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Deviation_di" bpmnElement="Deviation" isMarkerVisible="true">
+        <dc:Bounds x="2145" y="230" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2115" y="284" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Corrective_di" bpmnElement="Corrective">
+        <dc:Bounds x="2100" y="475" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LastSprint_di" bpmnElement="LastSprint" isMarkerVisible="true">
+        <dc:Bounds x="2315" y="230" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2285" y="284" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PM04_di" bpmnElement="PM04">
+        <dc:Bounds x="2440" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AcceptProduct_di" bpmnElement="AcceptProduct">
+        <dc:Bounds x="2440" y="85" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ProjectClosed_di" bpmnElement="ProjectClosed">
+        <dc:Bounds x="2662" y="107" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2625" y="147" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergePlan_di" bpmnElement="MergePlan" isMarkerVisible="true">
+        <dc:Bounds x="445" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeExec_di" bpmnElement="MergeExec" isMarkerVisible="true">
+        <dc:Bounds x="1125" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_01_di" bpmnElement="F_01">
+        <di:waypoint x="318" y="125" />
+        <di:waypoint x="381" y="125" />
+        <di:waypoint x="381" y="255" />
+        <di:waypoint x="445" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_02_di" bpmnElement="F_02">
+        <di:waypoint x="710" y="255" />
+        <di:waypoint x="725" y="255" />
+        <di:waypoint x="725" y="515" />
+        <di:waypoint x="740" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_03_di" bpmnElement="F_03">
+        <di:waypoint x="880" y="515" />
+        <di:waypoint x="895" y="515" />
+        <di:waypoint x="895" y="125" />
+        <di:waypoint x="910" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_04_di" bpmnElement="F_04">
+        <di:waypoint x="1050" y="125" />
+        <di:waypoint x="1087" y="125" />
+        <di:waypoint x="1087" y="255" />
+        <di:waypoint x="1125" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_05_di" bpmnElement="F_05">
+        <di:waypoint x="1390" y="255" />
+        <di:waypoint x="1465" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_06_di" bpmnElement="F_06">
+        <di:waypoint x="1490" y="280" />
+        <di:waypoint x="1490" y="385" />
+        <di:waypoint x="1590" y="385" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="332" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_07_di" bpmnElement="F_07">
+        <di:waypoint x="1515" y="255" />
+        <di:waypoint x="1805" y="255" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1521" y="237" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_08_di" bpmnElement="F_08">
+        <di:waypoint x="1660" y="345" />
+        <di:waypoint x="1660" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_09_di" bpmnElement="F_09">
+        <di:waypoint x="1730" y="125" />
+        <di:waypoint x="1767" y="125" />
+        <di:waypoint x="1767" y="255" />
+        <di:waypoint x="1805" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_10_di" bpmnElement="F_10">
+        <di:waypoint x="1855" y="255" />
+        <di:waypoint x="1930" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_11_di" bpmnElement="F_11">
+        <di:waypoint x="2070" y="255" />
+        <di:waypoint x="2145" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_12_di" bpmnElement="F_12">
+        <di:waypoint x="2170" y="280" />
+        <di:waypoint x="2170" y="475" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2176" y="332" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_13_di" bpmnElement="F_13">
+        <di:waypoint x="2195" y="255" />
+        <di:waypoint x="2315" y="255" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2201" y="237" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_14_di" bpmnElement="F_14">
+        <di:waypoint x="2170" y="555" />
+        <di:waypoint x="2170" y="577" />
+        <di:waypoint x="1150" y="577" />
+        <di:waypoint x="1150" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_15_di" bpmnElement="F_15">
+        <di:waypoint x="2365" y="255" />
+        <di:waypoint x="2440" y="255" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2371" y="237" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_16_di" bpmnElement="F_16">
+        <di:waypoint x="2340" y="230" />
+        <di:waypoint x="2340" y="208" />
+        <di:waypoint x="470" y="208" />
+        <di:waypoint x="470" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2346" y="212" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_17_di" bpmnElement="F_17">
+        <di:waypoint x="2510" y="215" />
+        <di:waypoint x="2510" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_18_di" bpmnElement="F_18">
+        <di:waypoint x="2580" y="125" />
+        <di:waypoint x="2662" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_19_di" bpmnElement="F_19">
+        <di:waypoint x="495" y="255" />
+        <di:waypoint x="570" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_20_di" bpmnElement="F_20">
+        <di:waypoint x="1175" y="255" />
+        <di:waypoint x="1250" y="255" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_VankooRiskLifecycle" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.40.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:collaboration id="Collaboration_VankooRiskLifecycle">
+    <bpmn:participant id="Pool_VankooRiskLifecycle" name="Vankoo · Ciclo de vida del riesgo" processRef="VankooRiskLifecycle" />
+  </bpmn:collaboration>
+  <bpmn:process id="VankooRiskLifecycle" name="Ciclo de vida del riesgo" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_VankooRiskLifecycle">
+      <bpmn:lane id="Lane_LT" name="Líder de equipo (Salim)">
+        <bpmn:flowNodeRef>ChooseResponse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AssignOwner</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergeResponse</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_PL" name="Planificación (Daniel)">
+        <bpmn:flowNodeRef>SprintRelaunched</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RegisterRisk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RateInherent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>WithinThreshold</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergeAccepted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Monitor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Materialized</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_RR" name="Responsable del riesgo">
+        <bpmn:flowNodeRef>ApplyControls</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ReassessResidual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ResidualOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Contingency</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_EQ" name="Equipo">
+        <bpmn:flowNodeRef>IdentifyRisks</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AssessRisk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergeEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Retro</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RisksUpdated</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="SprintRelaunched" name="Relanzamiento del sprint">
+      <bpmn:outgoing>F_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="IdentifyRisks" name="Identificar los riesgos del sprint">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="eq" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_01</bpmn:incoming>
+      <bpmn:outgoing>F_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="RegisterRisk" name="Registrar el activo y el riesgo en el inventario">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="pl" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_02</bpmn:incoming>
+      <bpmn:outgoing>F_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="AssessRisk" name="Estimar probabilidad e impacto">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="eq" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_03</bpmn:incoming>
+      <bpmn:outgoing>F_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="RateInherent" name="Ubicar el riesgo inherente en la matriz">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="pl" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_04</bpmn:incoming>
+      <bpmn:outgoing>F_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="WithinThreshold" name="¿Dentro del umbral?" default="F_07">
+      <bpmn:incoming>F_05</bpmn:incoming>
+      <bpmn:outgoing>F_06</bpmn:outgoing>
+      <bpmn:outgoing>F_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="ChooseResponse" name="Elegir la respuesta al riesgo">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="lt" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_21</bpmn:incoming>
+      <bpmn:outgoing>F_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="AssignOwner" name="Asignar responsable, plan de acción y plazo">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="lt" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_08</bpmn:incoming>
+      <bpmn:outgoing>F_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="ApplyControls" name="Aplicar los controles">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="rr" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_09</bpmn:incoming>
+      <bpmn:outgoing>F_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="ReassessResidual" name="Reevaluar el riesgo residual">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="rr" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_10</bpmn:incoming>
+      <bpmn:outgoing>F_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="ResidualOk" name="¿Residual dentro del umbral?" default="F_13">
+      <bpmn:incoming>F_11</bpmn:incoming>
+      <bpmn:outgoing>F_12</bpmn:outgoing>
+      <bpmn:outgoing>F_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="MergeAccepted">
+      <bpmn:incoming>F_06</bpmn:incoming>
+      <bpmn:incoming>F_12</bpmn:incoming>
+      <bpmn:outgoing>F_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Monitor" name="Monitorear en la reunión de seguimiento">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="pl" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_14</bpmn:incoming>
+      <bpmn:outgoing>F_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Materialized" name="¿Se materializó?" default="F_17">
+      <bpmn:incoming>F_15</bpmn:incoming>
+      <bpmn:outgoing>F_16</bpmn:outgoing>
+      <bpmn:outgoing>F_17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Contingency" name="Ejecutar el plan de contingencia">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="rr" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_16</bpmn:incoming>
+      <bpmn:outgoing>F_18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="MergeEnd">
+      <bpmn:incoming>F_17</bpmn:incoming>
+      <bpmn:incoming>F_18</bpmn:incoming>
+      <bpmn:outgoing>F_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Retro" name="Registrar la lección en la retrospectiva">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="eq" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_19</bpmn:incoming>
+      <bpmn:outgoing>F_20</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="RisksUpdated" name="Riesgos actualizados para el siguiente sprint">
+      <bpmn:incoming>F_20</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="MergeResponse">
+      <bpmn:incoming>F_07</bpmn:incoming>
+      <bpmn:incoming>F_13</bpmn:incoming>
+      <bpmn:outgoing>F_21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="F_01" sourceRef="SprintRelaunched" targetRef="IdentifyRisks" />
+    <bpmn:sequenceFlow id="F_02" sourceRef="IdentifyRisks" targetRef="RegisterRisk" />
+    <bpmn:sequenceFlow id="F_03" sourceRef="RegisterRisk" targetRef="AssessRisk" />
+    <bpmn:sequenceFlow id="F_04" sourceRef="AssessRisk" targetRef="RateInherent" />
+    <bpmn:sequenceFlow id="F_05" sourceRef="RateInherent" targetRef="WithinThreshold" />
+    <bpmn:sequenceFlow id="F_06" name="Sí" sourceRef="WithinThreshold" targetRef="MergeAccepted">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=nivelInherente != "Alto"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_07" name="No" sourceRef="WithinThreshold" targetRef="MergeResponse" />
+    <bpmn:sequenceFlow id="F_08" sourceRef="ChooseResponse" targetRef="AssignOwner" />
+    <bpmn:sequenceFlow id="F_09" sourceRef="AssignOwner" targetRef="ApplyControls" />
+    <bpmn:sequenceFlow id="F_10" sourceRef="ApplyControls" targetRef="ReassessResidual" />
+    <bpmn:sequenceFlow id="F_11" sourceRef="ReassessResidual" targetRef="ResidualOk" />
+    <bpmn:sequenceFlow id="F_12" name="Sí" sourceRef="ResidualOk" targetRef="MergeAccepted">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=nivelResidual != "Alto"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_13" name="No" sourceRef="ResidualOk" targetRef="MergeResponse" />
+    <bpmn:sequenceFlow id="F_14" sourceRef="MergeAccepted" targetRef="Monitor" />
+    <bpmn:sequenceFlow id="F_15" sourceRef="Monitor" targetRef="Materialized" />
+    <bpmn:sequenceFlow id="F_16" name="Sí" sourceRef="Materialized" targetRef="Contingency">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=riesgoMaterializado = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_17" name="No" sourceRef="Materialized" targetRef="MergeEnd" />
+    <bpmn:sequenceFlow id="F_18" sourceRef="Contingency" targetRef="MergeEnd" />
+    <bpmn:sequenceFlow id="F_19" sourceRef="MergeEnd" targetRef="Retro" />
+    <bpmn:sequenceFlow id="F_20" sourceRef="Retro" targetRef="RisksUpdated" />
+    <bpmn:sequenceFlow id="F_21" sourceRef="MergeResponse" targetRef="ChooseResponse" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_VankooRiskLifecycle">
+    <bpmndi:BPMNPlane id="BPMNPlane_VankooRiskLifecycle" bpmnElement="Collaboration_VankooRiskLifecycle">
+      <bpmndi:BPMNShape id="Pool_VankooRiskLifecycle_di" bpmnElement="Pool_VankooRiskLifecycle" isHorizontal="true">
+        <dc:Bounds x="150" y="60" width="2860" height="520" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_LT_di" bpmnElement="Lane_LT" isHorizontal="true">
+        <dc:Bounds x="180" y="60" width="2830" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PL_di" bpmnElement="Lane_PL" isHorizontal="true">
+        <dc:Bounds x="180" y="190" width="2830" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_RR_di" bpmnElement="Lane_RR" isHorizontal="true">
+        <dc:Bounds x="180" y="320" width="2830" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_EQ_di" bpmnElement="Lane_EQ" isHorizontal="true">
+        <dc:Bounds x="180" y="450" width="2830" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SprintRelaunched_di" bpmnElement="SprintRelaunched">
+        <dc:Bounds x="282" y="237" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="245" y="277" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IdentifyRisks_di" bpmnElement="IdentifyRisks">
+        <dc:Bounds x="400" y="475" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RegisterRisk_di" bpmnElement="RegisterRisk">
+        <dc:Bounds x="400" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AssessRisk_di" bpmnElement="AssessRisk">
+        <dc:Bounds x="570" y="475" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RateInherent_di" bpmnElement="RateInherent">
+        <dc:Bounds x="570" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WithinThreshold_di" bpmnElement="WithinThreshold" isMarkerVisible="true">
+        <dc:Bounds x="785" y="230" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="755" y="284" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ChooseResponse_di" bpmnElement="ChooseResponse">
+        <dc:Bounds x="1080" y="85" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AssignOwner_di" bpmnElement="AssignOwner">
+        <dc:Bounds x="1250" y="85" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ApplyControls_di" bpmnElement="ApplyControls">
+        <dc:Bounds x="1250" y="345" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReassessResidual_di" bpmnElement="ReassessResidual">
+        <dc:Bounds x="1420" y="345" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ResidualOk_di" bpmnElement="ResidualOk" isMarkerVisible="true">
+        <dc:Bounds x="1635" y="360" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1605" y="414" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeAccepted_di" bpmnElement="MergeAccepted" isMarkerVisible="true">
+        <dc:Bounds x="1805" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Monitor_di" bpmnElement="Monitor">
+        <dc:Bounds x="1930" y="215" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Materialized_di" bpmnElement="Materialized" isMarkerVisible="true">
+        <dc:Bounds x="2145" y="230" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2115" y="284" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Contingency_di" bpmnElement="Contingency">
+        <dc:Bounds x="2270" y="345" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeEnd_di" bpmnElement="MergeEnd" isMarkerVisible="true">
+        <dc:Bounds x="2485" y="490" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Retro_di" bpmnElement="Retro">
+        <dc:Bounds x="2610" y="475" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RisksUpdated_di" bpmnElement="RisksUpdated">
+        <dc:Bounds x="2832" y="497" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2795" y="537" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeResponse_di" bpmnElement="MergeResponse" isMarkerVisible="true">
+        <dc:Bounds x="955" y="100" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_01_di" bpmnElement="F_01">
+        <di:waypoint x="318" y="255" />
+        <di:waypoint x="359" y="255" />
+        <di:waypoint x="359" y="515" />
+        <di:waypoint x="400" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_02_di" bpmnElement="F_02">
+        <di:waypoint x="470" y="475" />
+        <di:waypoint x="470" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_03_di" bpmnElement="F_03">
+        <di:waypoint x="540" y="255" />
+        <di:waypoint x="555" y="255" />
+        <di:waypoint x="555" y="515" />
+        <di:waypoint x="570" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_04_di" bpmnElement="F_04">
+        <di:waypoint x="640" y="475" />
+        <di:waypoint x="640" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_05_di" bpmnElement="F_05">
+        <di:waypoint x="710" y="255" />
+        <di:waypoint x="785" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_06_di" bpmnElement="F_06">
+        <di:waypoint x="835" y="255" />
+        <di:waypoint x="1805" y="255" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="841" y="237" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_07_di" bpmnElement="F_07">
+        <di:waypoint x="810" y="230" />
+        <di:waypoint x="810" y="125" />
+        <di:waypoint x="955" y="125" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="816" y="212" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_08_di" bpmnElement="F_08">
+        <di:waypoint x="1220" y="125" />
+        <di:waypoint x="1250" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_09_di" bpmnElement="F_09">
+        <di:waypoint x="1320" y="165" />
+        <di:waypoint x="1320" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_10_di" bpmnElement="F_10">
+        <di:waypoint x="1390" y="385" />
+        <di:waypoint x="1420" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_11_di" bpmnElement="F_11">
+        <di:waypoint x="1560" y="385" />
+        <di:waypoint x="1635" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_12_di" bpmnElement="F_12">
+        <di:waypoint x="1685" y="385" />
+        <di:waypoint x="1830" y="385" />
+        <di:waypoint x="1830" y="280" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1691" y="367" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_13_di" bpmnElement="F_13">
+        <di:waypoint x="1660" y="360" />
+        <di:waypoint x="1660" y="78" />
+        <di:waypoint x="980" y="78" />
+        <di:waypoint x="980" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1666" y="342" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_14_di" bpmnElement="F_14">
+        <di:waypoint x="1855" y="255" />
+        <di:waypoint x="1930" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_15_di" bpmnElement="F_15">
+        <di:waypoint x="2070" y="255" />
+        <di:waypoint x="2145" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_16_di" bpmnElement="F_16">
+        <di:waypoint x="2170" y="280" />
+        <di:waypoint x="2170" y="385" />
+        <di:waypoint x="2270" y="385" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2176" y="332" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_17_di" bpmnElement="F_17">
+        <di:waypoint x="2195" y="255" />
+        <di:waypoint x="2510" y="255" />
+        <di:waypoint x="2510" y="490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2201" y="237" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_18_di" bpmnElement="F_18">
+        <di:waypoint x="2410" y="385" />
+        <di:waypoint x="2447" y="385" />
+        <di:waypoint x="2447" y="515" />
+        <di:waypoint x="2485" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_19_di" bpmnElement="F_19">
+        <di:waypoint x="2535" y="515" />
+        <di:waypoint x="2610" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_20_di" bpmnElement="F_20">
+        <di:waypoint x="2750" y="515" />
+        <di:waypoint x="2832" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_21_di" bpmnElement="F_21">
+        <di:waypoint x="1005" y="125" />
+        <di:waypoint x="1080" y="125" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
