@@ -91,6 +91,7 @@
 | 1.17.0  | 2026-12-01 | Ramirez Mestanza, Salim Ignacio | Capítulo VI actualizado con los Sprints 4 a 6 y ampliado con las normas ISO/IEC 15504, 29110, 15939 y 14764, la gestión de la calidad TSP, la estimación ágil, la gestión de riesgos y continuidad, y el postmortem del proyecto. |
 | 1.18.0  | 2026-12-02 | Ramirez Mestanza, Salim Ignacio | Student Outcome del TF, conclusiones y recomendaciones finales, videos de las exposiciones TB3 y TB4 en el Anexo A, y referencias en formato APA sin cursiva. |
 | 1.19.0  | 2026-12-02 | Ramirez Mestanza, Salim Ignacio | Sección 6.10 con los formatos de la directiva de SANIPES aplicados al release final, y rótulos de tablas y figuras en formato APA 7 (número, título y nota) en todo el informe. |
+| 1.20.0  | 2026-12-02 | Ramirez Mestanza, Salim Ignacio | Sección Video About-the-Team con su resumen, pauta de secuencias e imagen representativa, y enlace del video de exposición del TF1 en el Anexo A. |
 
 <hr class="page-break">
 
@@ -262,6 +263,7 @@
     - [6.11.2. Lecciones aprendidas y futuro del TSP en Vankoo](#6112-lecciones-aprendidas-y-futuro-del-tsp-en-vankoo)
 - [Conclusiones](#conclusiones)
   - [Conclusiones y recomendaciones](#conclusiones-y-recomendaciones)
+  - [Video About-the-Team](#video-about-the-team)
 - [Bibliografía](#bibliografía)
 - [Anexos](#anexos)
 
@@ -11305,6 +11307,37 @@ El postmortem cierra el ciclo del TSP. Compara lo que el equipo planificó en el
 
 5. **Sostener el proceso con datos.** Registrar las horas reales por fase desde el primer sprint del siguiente ciclo, para volver a medir el yield y el PQI con valores reales y mejorar la precisión de las estimaciones.
 
+## Video About-the-Team
+
+<!-- Resumen del video, pauta de secuencias con su tiempo de inicio, cuadro representativo con enlace y URL de Microsoft Stream. -->
+
+El video About-the-Team reúne el testimonio ante cámara de los cinco integrantes de LiquiLabs al cierre del proyecto. Cada integrante se presenta, describe las actividades que realizó en cada entrega y los resultados que obtuvo, reconoce lo que hizo bien y lo que debe mejorar, evalúa el trabajo del equipo y comparte lo que se lleva del proyecto. El video está publicado en Microsoft Stream en [https://goo.su/MNZeWB](https://goo.su/MNZeWB) y dura 10:49.
+
+<p class="apa-label"><strong>Figura 312</strong></p>
+<p class="apa-title"><em>Testimonios de los integrantes en el video About-the-Team</em></p>
+
+[![Testimonios de los integrantes en el video About-the-Team](./assets/conclusiones/01-video-about-the-team.jpg)](https://goo.su/MNZeWB)
+
+<p class="apa-note"><em>Nota.</em> Elaboración propia. La imagen enlaza al video publicado.</p>
+
+La secuencia de contenido del video es la siguiente:
+
+<p class="apa-label"><strong>Tabla 181</strong></p>
+<p class="apa-title"><em>Pauta de secuencias del video About-the-Team</em></p>
+
+| Inicio | Sección | Contenido |
+|---|---|---|
+| 00:00:00 | Amaro Villar, Anjali | Planificación de los sprints, Definition of Ready y Definition of Done, despliegue en Azure y servicio de Finance. Aprendizaje sobre estimar el primer sprint con un margen prudente y ajustarlo con la velocidad real |
+| 00:02:32 | Sulca Gonzales, Paúl | Arquitectura con C4, modelo de clases y base de datos, microservicios de Invoicing e Investment con sus pruebas, y mensajería en la nube. Aprendizaje sobre explicar decisiones técnicas y documentar con precisión |
+| 00:03:22 | Vilca Saboya, Diego | Integración continua y métricas de calidad, función de verificación del DNI, microservicios de Profile y Notification, pruebas con servicios externos y seguridad. Aprendizaje sobre pedir revisión antes de integrar y repartir mejor la carga del sprint |
+| 00:06:22 | Crispin Ramos, Daniel | Análisis de los flujos de MYPES e inversionistas, filtros por nivel de riesgo, pruebas de aceptación automatizadas y revisión de accesibilidad de la web. Aprendizaje sobre probar antes contra la aplicación desplegada |
+| 00:08:40 | Ramirez Mestanza, Salim | Liderazgo del equipo, arquitectura y decisiones documentadas, flujo de colaboración en GitHub, despliegue en Kubernetes con entrega continua y sistema de diseño. Aprendizaje sobre delegar antes y empezar la infraestructura desde el primer sprint |
+| 00:10:45 | Cierre | Agradecimiento final |
+
+<p class="apa-note"><em>Nota.</em> Elaboración propia.</p>
+
+Los cinco testimonios coinciden en tres puntos que también recoge el postmortem del capítulo VI. El equipo comprometió en los dos primeros sprints más trabajo del que podía terminar, y desde el Sprint 3 ajustó su compromiso a la velocidad medida. La revisión de cada pull request antes de integrarlo y el reparto del trabajo según los intereses de cada integrante funcionaron bien. Y el manejo del tiempo es la principal mejora pendiente, porque varias tareas se cerraron muy cerca de cada entrega.
+
 <hr class="page-break">
 
 # Bibliografía
@@ -11349,6 +11382,7 @@ El postmortem cierra el ciclo del TSP. Compara lo que el equipo planificó en el
 | TP1 | [https://goo.su/U4nx14W](https://goo.su/U4nx14W) | 28:22 |
 | TB3 | [https://goo.su/5vTyGj](https://goo.su/5vTyGj) | 28:15 |
 | TB4 | [https://goo.su/gUtUJj](https://goo.su/gUtUJj) | 23:59 |
+| TF1 | [https://goo.su/MvVWC4I](https://goo.su/MvVWC4I) | 09:08 |
 
 <hr class="page-break">
 
