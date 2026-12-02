@@ -6764,7 +6764,7 @@ El Sprint Planning 6 define el alcance de la sexta y última iteración de Vanko
 
 El Sprint Backlog 6 descompone las historias `US12`, `US13`, `US15` y `US20`. El objetivo es que el inversionista vea en la aplicación móvil cuánto tiene invertido, cuánto espera ganar y el estado de cada participación; que cada movimiento de dinero quede registrado en el Finance Service, desde el débito de una inversión hasta el abono del adelanto a la MYPE, para que ambos consulten su historial; y que la MYPE y el inversionista registren una cuenta CCI válida y retiren a ella su saldo disponible. Las tareas `GEN-12` a `GEN-22` llevan el despliegue final a Azure Kubernetes Service y lo completan con observabilidad, seguridad del clúster, pruebas de rendimiento, seguridad, integración y de punta a punta, notificaciones *push* y la verificación del DNI del inversionista, y `US07-T05` completa una pieza pendiente del Sprint 3. La consulta de las historias del sprint en Jira se presenta a continuación.
 
-<!-- Pendiente: captura de la consulta de Jira en assets/cap5-product-implementation/sprint-6/sprint-backlog/sprint-backlog.png -->
+![Sprint Backlog 6](assets/cap5-product-implementation/sprint-6/sprint-backlog/sprint-backlog.png)
 
 Enlace de la consulta: [*Ver en Jira*](https://liquilabs.atlassian.net/issues/?jql=project%20%3D%20VANKOO%20AND%20key%20in%20(VANKOO-22%2C%20VANKOO-24%2C%20VANKOO-26%2C%20VANKOO-31)%20ORDER%20BY%20key%20ASC)
 
