@@ -7920,7 +7920,27 @@ El traslado confirmó que el despliegue es reproducible: con los mismos scripts 
 
 #### 5.2.6.8. Team Collaboration Insights during Sprint
 
-<!-- Analíticos de colaboración y commits en GitHub por integrante. -->
+A continuación, se presentan los insights durante este sexto y último sprint, donde se refleja la colaboración del equipo en cuanto al desarrollo de la aplicación móvil del inversionista, del microservicio de notificaciones, del microservicio de finanzas y de la función de verificación del DNI.
+
+| Integrante | Usuario GitHub | Actividad en el Sprint |
+|---|---|---|
+| Amaro Villar, Anjali | njlmrvllr  | Revisión de las integraciones del Finance Service |
+| Crispin Ramos, Daniel Franco | danielcr04  | Apoyo en Investor Mobile|
+| Ramirez Mestanza, Salim Ignacio | salimramirez  | Investor Mobile (portafolio y verificación KYC), Finance Service (abono del adelanto a la MYPE) y Notification Service |
+| Sulca Gonzales, Paúl Fernando | Kyrubi  | Trazabilidad entre historias, tareas y pull requests |
+| Vilca Saboya, Diego Alejandro | diesoks  | Notification Service, DNI Verification Function, Investor Mobile (notificaciones *push*) y Finance Service (pruebas de integración con Stripe) |
+
+**Investor Mobile**
+![Contributors Investor Mobile](./assets/cap5-product-implementation/sprint-6/collaboration-insights/investor-mobile-contributors-sprint-6.png)
+
+**Notification Service**
+![Contributors Notification Service](./assets/cap5-product-implementation/sprint-6/collaboration-insights/notification-contributors-sprint-6.png)
+
+**Finance Service**
+![Contributors Finance Service](./assets/cap5-product-implementation/sprint-6/collaboration-insights/finance-contributors-sprint-6.png)
+
+**DNI Verification Function**
+![Contributors DNI Verification Function](./assets/cap5-product-implementation/sprint-6/collaboration-insights/dni-verification-contributors-sprint-6.png)
 
 #### 5.2.6.9. Actas de reunión
 
